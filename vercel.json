@@ -1,31 +1,20 @@
 {
-  "version": 2,
-<<<<<<< HEAD
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-=======
->>>>>>> e0aeadf59795789209355382c11d712530b6104f
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },
-<<<<<<< HEAD
         { "key": "Referrer-Policy", "value": "no-referrer" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-=======
-        { "key": "Referrer-Policy", "value": "no-referrer" }
->>>>>>> e0aeadf59795789209355382c11d712530b6104f
       ]
     }
   ],
   "rewrites": [
-<<<<<<< HEAD
     { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/(.*)", "destination": "/index.html" }
-=======
-    { "source": "/api/(.*)", "destination": "/api/index.js" }
->>>>>>> e0aeadf59795789209355382c11d712530b6104f
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
