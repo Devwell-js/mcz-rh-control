@@ -5,7 +5,6 @@
   "type": "module",
   "main": "server/index.js",
   "scripts": {
-<<<<<<< HEAD
     "dev:server": "node --watch server/index.js",
     "dev:client": "vite",
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
@@ -32,12 +31,5 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0"
-=======
-    "start": "node server/index.js"
-  },
-  "dependencies": {
-    "@libsql/client": "^0.14.0",
-    "express": "^4.21.2"
->>>>>>> e0aeadf59795789209355382c11d712530b6104f
   }
 }
