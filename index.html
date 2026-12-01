@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MCZ RH Control</title>
+  <style>
+    :root{--navy:#07152c;--blue:#0b4fa3;--blue-hover:#094289;--gold:#e8b94a;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--panel:#ffffff;--bg:#f1f5f9;--radius:10px;--radius-sm:7px;--shadow-sm:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);--shadow-md:0 10px 25px rgba(7,21,44,.12)}
+    :root[data-theme="dark"]{--navy:#050b16;--blue:#6ea8fe;--blue-hover:#8bb9fe;--gold:#f0c66d;--ink:#e6edf7;--muted:#9fb0c3;--line:#2b394f;--panel:#131e2e;--bg:#0b121d;--shadow-sm:0 1px 3px rgba(0,0,0,.35);--shadow-md:0 12px 28px rgba(0,0,0,.45)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.45}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease}
+    button:active:not(:disabled){transform:translateY(1px)}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at top right,#102d5c 0%,#07152c 55%,#040c1a 100%)}
+    .login-card{width:min(460px,100%);background:#fff;padding:34px 30px;border:1px solid rgba(255,255,255,.15);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);text-align:center}
+    .login-card img{width:280px;max-width:85%;height:auto;margin-bottom:4px}
+    .login-card h1{font-size:22px;font-weight:700;margin:10px 0 2px;letter-spacing:-.02em}
+    .login-card .company{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.08em;margin-bottom:22px}
+    .field{display:grid;text-align:left;margin:12px 0}.field label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+    .field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:var(--radius-sm);padding:9px 11px;background:#fff;transition:border-color .15s,box-shadow .15s}
+    .field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(11,79,163,.16)}
+    .password-wrap{position:relative}.password-wrap input{padding-right:64px}.password-wrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:30px;border:0;border-radius:6px;padding:0 8px;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+    .password-wrap button:hover{background:#f1f5f9;color:var(--ink)}
+    .primary{border:1px solid var(--blue);background:var(--blue);color:#fff;padding:9px 15px;border-radius:var(--radius-sm);font-weight:600;font-size:13px}.primary:hover{background:var(--blue-hover);border-color:var(--blue-hover)}
+    .danger{border:1px solid #dc2626;background:#dc2626;color:#fff;padding:7px 12px;border-radius:var(--radius-sm);font-weight:600;font-size:12.5px}.danger:hover{background:#b91c1c;border-color:#b91c1c}
+    .secondary{border:1px solid #cbd5e1;background:#fff;color:var(--ink);padding:7px 12px;border-radius:var(--radius-sm);font-weight:600;font-size:12.5px}.secondary:hover{background:#f8fafc;border-color:#94a3b8}
+    .wide{width:100%;padding:11px 16px;font-size:14px}.error{color:#dc2626;font-size:13px;min-height:20px;margin:6px 0}
+    #app{display:none;min-height:100vh}.shell{display:grid;grid-template-columns:236px 1fr;min-height:100vh}.shell.sidebar-hidden{grid-template-columns:minmax(0,1fr)}.shell.sidebar-hidden .sidebar{display:none}
+    .sidebar{background:linear-gradient(180deg,var(--navy) 0%,#0b2144 100%);color:#fff;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.06)}
+    .brand{padding:18px 14px;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}.brand img{display:block;width:175px;max-width:100%;height:auto;object-fit:contain;margin:0 auto 8px}.brand strong{display:block;font-size:16px;letter-spacing:-.01em}.brand small{color:#cbd5e1;font-size:11px;letter-spacing:.08em}
+    .nav{padding:10px 8px;display:grid;gap:3px}.nav button{width:100%;border:0;border-radius:8px;border-left:3px solid transparent;background:transparent;color:#e2e8f0;text-align:left;padding:10px 12px;font-size:13.5px;font-weight:500}.nav button:hover{background:rgba(255,255,255,.08);color:#fff}.nav button.active{background:rgba(232,185,74,.14);border-left-color:var(--gold);color:#fff;font-weight:600}
+    .sidebar-foot{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.1)}.save-state{font-size:12px;color:#cbd5e1;margin-bottom:10px}
+    main{min-width:0;display:flex;flex-direction:column}.topbar{position:sticky;top:0;z-index:20;min-height:60px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 20px}
+    .topbar-start{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.topbar h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}.topbar .date{font-size:12.5px;color:var(--muted)}
+    .content{padding:20px;flex:1}.view{display:none}.view.active{display:block}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}.toolbar h3{margin:0 8px 0 0;font-size:17px;font-weight:700}.toolbar input,.toolbar select{border:1px solid #cbd5e1;border-radius:var(--radius-sm);padding:7px 10px;background:#fff;font-size:13px}
+    .scale-copy-actions{display:flex;align-items:center;gap:8px;margin-left:8px;padding-left:10px;border-left:2px solid var(--line)}
+    .copy-month{border:1px solid #0f766e;background:#0f766e;color:#fff;padding:8px 14px;border-radius:var(--radius-sm);font-weight:600;font-size:13px}.copy-month:hover{background:#0d635c}
+    .undo-copy{border:1px solid #d97706;background:#fffbeb;color:#92400e;padding:8px 14px;border-radius:var(--radius-sm);font-weight:600;font-size:13px}
+    .undo-copy[hidden]{display:none}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:16px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow-sm);transition:transform .16s ease,box-shadow .16s ease}
+    .card small{display:block;color:var(--muted);font-size:12px;font-weight:600}.card strong{display:block;font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+    .card.blue{border-top:3px solid var(--blue)}.card.gold{border-top:3px solid var(--gold)}.card.red{border-top:3px solid #dc2626}.card.gray{border-top:3px solid #64748b}
+    .dashboard-link{cursor:pointer}.dashboard-link:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}.dashboard-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:14px;overflow-x:auto}
+    .panel-head{padding:12px 15px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}.panel-body{padding:14px 15px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    table{width:100%;border-collapse:collapse;background:var(--panel)}
+    th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:9px 11px;text-align:left;font-size:13px}
+    th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+    th{background:#f8fafc;color:#475569;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+    tbody tr:hover td{background:#f8fafc}.actions{white-space:nowrap}.actions button{margin-right:4px;margin-bottom:2px}
+    .status-active{color:#15803d;font-weight:600}.status-inactive{color:#dc2626;font-weight:600}.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;background:#e2e8f0;color:#334155}
+    .bar-list{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:140px 1fr 40px;align-items:center;gap:10px;font-size:13px}.bar{height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}.bar i{display:block;height:100%;border-radius:999px;background:var(--blue)}
+    .alert{border-left:4px solid var(--gold);border-radius:var(--radius-sm);background:#fffbeb;padding:10px 12px;margin:6px 0;font-size:13px}.alert.day{border-left-color:#dc2626;background:#fef2f2}.alert.future{border-left-color:var(--blue);background:#eff6ff}.alert.done{border-left-color:#94a3b8;background:#f8fafc;color:var(--muted)}
+    .month-tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:10px;gap:2px}.month-tabs button{border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:transparent;padding:9px 13px;font-size:13px;font-weight:500;white-space:nowrap}.month-tabs button:hover{background:rgba(11,79,163,.06)}.month-tabs button.active{border-bottom-color:var(--blue);color:var(--blue);font-weight:700}
+    .scale-wrap{overflow:auto;max-height:calc(100vh - 290px);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);background:var(--panel)}.scale-table{width:max-content;table-layout:fixed}.scale-table th,.scale-table td{min-width:0;padding:5px;text-align:center}.scale-table th.fixed,.scale-table td.fixed{text-align:left;position:sticky;background:var(--panel);z-index:2}.scale-table th.fixed{z-index:4;background:#f8fafc}.scale-table th.fixed.c1,.scale-table td.fixed.c1{left:0;width:64px;min-width:64px}.scale-table th.fixed.c2,.scale-table td.fixed.c2{left:64px;width:116px;min-width:116px}.scale-table th.employee-column{white-space:normal;overflow-wrap:anywhere;text-transform:none;letter-spacing:0}
+    .scale-table td.cell{height:40px;padding:3px}.scale-table.is-range-selecting{user-select:none}.schedule-cell{position:relative;display:flex;align-items:center;gap:3px;padding:3px 9px 3px 0}.schedule-cell input{width:50%;min-width:0;border:1px solid #cbd5e1;border-radius:5px;background:#fff;padding:5px 2px;text-align:center;font-size:11.5px}.schedule-cell input:focus{outline:2px solid var(--blue)}.fill-handle{position:absolute;right:0;bottom:0;width:9px;height:9px;padding:0;border:1px solid #fff;border-radius:2px;background:var(--blue);cursor:crosshair;touch-action:none}.fill-handle:hover,.fill-handle:active{background:#073b7c}.fill-target{outline:2px solid var(--blue);outline-offset:-2px}.range-selected{box-shadow:inset 0 0 0 2px var(--blue)!important}.range-selected .schedule-cell input{background:#e8f1ff}
+    .normal{background:#fff}.folga{background:#e2e8f0}.compensacao{background:#bfdbfe}.ferias{background:#fde68a}.atestado{background:#fecaca}.dispensa{background:#e9d5ff}.feriado{background:#fef08a}.falta{background:#fca5a5}
+    .legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}.legend span{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid rgba(15,23,42,.12)}
+    dialog{border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.3);padding:0;width:min(780px,calc(100% - 24px));max-height:90vh}dialog::backdrop{background:rgba(7,21,44,.55);backdrop-filter:blur(3px)}.modal-head{background:var(--navy);color:#fff;padding:13px 18px;font-weight:700;font-size:15px}.modal-body{padding:18px;max-height:72vh;overflow-y:auto}.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel)}
+    .reminder-scroll{max-height:280px;overflow-y:auto;border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 10px}
+    .print-only{display:none}
+    :root[data-theme="dark"] body,:root[data-theme="dark"] main,:root[data-theme="dark"] #app,:root[data-theme="dark"] .content{background:var(--bg);color:var(--ink)}
+    :root[data-theme="dark"] .topbar,:root[data-theme="dark"] .panel,:root[data-theme="dark"] table,:root[data-theme="dark"] dialog,:root[data-theme="dark"] .login-card,:root[data-theme="dark"] .card,:root[data-theme="dark"] .scale-table th.fixed,:root[data-theme="dark"] .scale-table td.fixed,:root[data-theme="dark"] .scale-wrap{background:var(--panel);color:var(--ink)}
+    :root[data-theme="dark"] th,:root[data-theme="dark"] .modal-head,:root[data-theme="dark"] .scale-table th.fixed{background:#1b2940;color:var(--ink)}
+    :root[data-theme="dark"] .month-tabs button{background:transparent;color:var(--ink)}
+    :root[data-theme="dark"] td,:root[data-theme="dark"] th,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .card,:root[data-theme="dark"] dialog,:root[data-theme="dark"] .scale-wrap,:root[data-theme="dark"] .modal-actions,:root[data-theme="dark"] .panel-head,:root[data-theme="dark"] .month-tabs,:root[data-theme="dark"] .login-card{border-color:var(--line)}
+    :root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,:root[data-theme="dark"] .toolbar input,:root[data-theme="dark"] .toolbar select,:root[data-theme="dark"] .schedule-cell input{background:#0f172a;color:var(--ink);border-color:var(--line)}
+    :root[data-theme="dark"] tbody tr:hover td{background:#1a2638}
+    :root[data-theme="dark"] .secondary{background:#172438;color:var(--ink);border-color:var(--line)}:root[data-theme="dark"] .secondary:hover{background:#1e2f4a}
+    :root[data-theme="dark"] .bar,:root[data-theme="dark"] .pill,:root[data-theme="dark"] .reminder-scroll{background:#1b2940;color:var(--ink)}
+    :root[data-theme="dark"] body,:root[data-theme="dark"] button,:root[data-theme="dark"] label,:root[data-theme="dark"] td,:root[data-theme="dark"] th,:root[data-theme="dark"] small,:root[data-theme="dark"] b,:root[data-theme="dark"] strong,:root[data-theme="dark"] p,:root[data-theme="dark"] span,:root[data-theme="dark"] .panel-head,:root[data-theme="dark"] .toolbar,:root[data-theme="dark"] .date,:root[data-theme="dark"] .login-card h1,:root[data-theme="dark"] .login-card .company{color:var(--ink)}
+    :root[data-theme="dark"] .status-inactive{color:#ff9d9d}
+    :root[data-theme="dark"] .alert{background:#1e2a3d;color:var(--ink)}
+    :root[data-theme="dark"] .alert.day{background:#2d1c24;border-left-color:#f06a6a;color:var(--ink)}
+    :root[data-theme="dark"] .alert.future{background:#18273e;border-left-color:var(--blue);color:var(--ink)}
+    :root[data-theme="dark"] .alert.done{background:#151f2e;border-left-color:#667085;color:var(--muted)}
+    :root[data-theme="dark"] .status-active{color:#75d49a}
+    :root[data-theme="dark"] .undo-copy{background:#2d2412;color:#f7d688;border-color:#b7791f}
+    :root[data-theme="dark"] .normal,:root[data-theme="dark"] .folga,:root[data-theme="dark"] .compensacao,:root[data-theme="dark"] .ferias,:root[data-theme="dark"] .atestado,:root[data-theme="dark"] .dispensa,:root[data-theme="dark"] .feriado,:root[data-theme="dark"] .falta,:root[data-theme="dark"] .legend span{color:#172033}
+    td.employee-cell.folga .schedule-cell input,td.employee-cell.compensacao .schedule-cell input,td.employee-cell.ferias .schedule-cell input,td.employee-cell.atestado .schedule-cell input,td.employee-cell.dispensa .schedule-cell input,td.employee-cell.feriado .schedule-cell input,td.employee-cell.falta .schedule-cell input{background:rgba(255,255,255,.72);color:#172033;border-color:#00000024}
+    @media(max-width:960px){.shell{grid-template-columns:205px 1fr}.grid2,.grid3{grid-template-columns:1fr}.content{padding:14px}}
+    @media(max-width:680px){
+      .shell{display:block}
+      .sidebar{position:relative;width:100%}
+      .brand{display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left}
+      .brand img{width:56px;margin:0}
+      .brand small{display:block}
+      .nav{display:flex;overflow-x:auto;padding:6px 8px;gap:4px}
+      .nav button{min-width:max-content;border-left:0;border-bottom:3px solid transparent;padding:8px 11px}
+      .nav button.active{border-left:0;border-bottom-color:var(--gold)}
+      .sidebar-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px}
+      .save-state{margin-bottom:0}
+      .topbar{position:static;height:auto;padding:10px 12px;flex-wrap:wrap}
+      .content{padding:12px}
+      .toolbar h3{flex-basis:100%;margin-bottom:4px}
+      .toolbar input,.toolbar select{flex:1 1 150px;min-width:0}
+      .scale-copy-actions{margin-left:0;padding-left:0;border-left:0;flex-wrap:wrap}
+      .cards{grid-template-columns:1fr 1fr}
+      .modal-grid{grid-template-columns:1fr}
+      .bar-row{grid-template-columns:110px 1fr 32px}
+      .scale-wrap{max-height:68vh}
+    }
+    @media(max-width:440px){.cards{grid-template-columns:1fr}}
+    .employee-record{color:#172033;background:#fff;padding:8mm;border:1px solid #bfc7d4}.employee-record-header{display:grid;grid-template-columns:22mm 1fr;align-items:center;border-bottom:2px solid #07152c;margin-bottom:5mm;padding-bottom:3mm}.employee-record-header img{width:20mm;height:20mm;object-fit:contain}.employee-record-header h2{margin:0;font-size:18pt}.employee-record-header p{margin:2mm 0 0;font-size:10pt;color:#667085}.employee-record h3{margin:4mm 0 2mm;padding-bottom:1mm;border-bottom:1px solid #d8dee8;font-size:12pt}.employee-record-grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm 5mm}.employee-record-grid .full{grid-column:1/-1}.employee-record-item{border-bottom:1px dotted #bbc4d1;padding:1.5mm 0;font-size:10pt}.employee-record-item b{display:block;font-size:8pt;color:#667085;text-transform:uppercase}.employee-record-actions{display:flex;justify-content:flex-end;margin-top:3mm}
+    @media print{
+      body.employee-record-mode #app,.sidebar,.topbar,#login{display:none!important}
+      body.employee-record-mode #modal{display:block!important;position:static;width:100%;max-height:none;margin:0;border:0}
+      body.employee-record-mode #modal::backdrop{display:none}
+      body.employee-record-mode .modal-head,body.employee-record-mode .modal-actions{display:none!important}
+      body.employee-record-mode .modal-body{max-height:none;overflow:visible;padding:0}
+      body.employee-record-mode .employee-record{border:0;padding:8mm}
+      @page employee-record-page{size:A4 portrait;margin:8mm}
+      @page{size:A4 landscape;margin:4mm}
+      body.employee-record-mode{page:employee-record-page}
+      html,body,#app,.shell,main,.content{width:100%;height:auto;min-height:0;margin:0;padding:0;background:#fff}
+      .sidebar,.topbar,.toolbar,.month-tabs,.legend,.no-print{display:none!important}
+      #app,.shell,main,.content,.view,#scaleContent{display:block!important}
+      .view{display:none!important}.view.active{display:block!important}
+      #scaleContent{width:100%;zoom:.88}
+      .scale-wrap{width:100%;max-height:none;overflow:visible;border:0;break-inside:auto;page-break-inside:auto}
+      .scale-table{width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse;break-inside:auto;page-break-inside:auto}
+      .scale-table th,.scale-table td{min-width:0!important;max-width:none!important;padding:.25mm .35mm;font-size:9pt;line-height:1;overflow:hidden;overflow-wrap:anywhere}
+      .scale-table th.fixed,.scale-table td.fixed{position:static}
+      .scale-table th.fixed.c1,.scale-table td.fixed.c1{width:14mm!important}
+      .scale-table th.fixed.c2,.scale-table td.fixed.c2{width:23mm!important}
+      .scale-table th.employee-column,.scale-table td.employee-cell{width:auto!important;min-width:0!important}
+      .scale-table td.cell{height:4.8mm}
+      .schedule-cell{gap:0;padding:0}.schedule-cell input{height:4.2mm;width:50%;padding:0;border:0;font-size:8pt;line-height:1;text-align:center}.fill-handle{display:none}
+      .scale-table thead{display:table-header-group}
+      .scale-table tr{break-inside:avoid;page-break-inside:avoid}
+      .print-only{display:grid;grid-template-columns:10mm 1fr auto;align-items:center;column-gap:3mm;border-bottom:1px solid #000;margin:0 0 1mm;padding-bottom:.5mm}
+      .print-only img{display:block;width:9mm;height:9mm;object-fit:contain}
+      .print-heading{line-height:1.15;white-space:nowrap}
+      .print-heading strong,.print-heading span{display:block}
+      .print-heading strong{font-size:11pt}
+      .print-heading span{font-size:10pt;font-weight:700}
+      .print-sector{text-align:right;font-size:9pt;white-space:nowrap}
+    }
+  </style>
+</head>
+<body>
+  <section id="login">
+    <div class="login-card">
+      <img src="assets/LOGO CATERINGREDONDA.png" alt="Catering MCZ">
+      <h1>MCZ RH Control</h1><div class="company">CATERING MCZ</div>
+      <form id="loginForm">
+        <div class="field"><label>Usuário</label><input id="loginUser" autocomplete="username" required></div>
+        <div class="field"><label>Senha</label><div class="password-wrap"><input id="loginPass" type="password" autocomplete="current-password" required><button type="button" id="togglePass" aria-label="Mostrar senha">Mostrar</button></div></div>
+        <div class="error" id="loginError"></div><button class="primary wide">Entrar</button>
+      </form>
+    </div>
+  </section>
+  <section id="app">
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand"><img src="assets/LOGO CATERINGQUADRADA.png" alt="Catering MCZ"><strong>MCZ RH Control</strong><small>CATERING MCZ</small></div>
+        <nav class="nav">
+          <button data-view="dashboard" class="active">Dashboard</button><button data-view="scales">Escalas</button><button data-view="employees">Colaboradores</button><button data-view="courses">Cursos colaboradores</button><button data-view="credentials">Credenciais</button><button data-view="delays">Atrasos</button><button data-view="sectors">Setores</button><button data-view="leave">Férias e Afastamentos</button><button data-view="compensations">Compensações</button><button data-view="overtime">Horas Extras</button><button data-view="reminders">Lembretes</button><button data-view="settings">Configurações</button>
+        </nav>
+        <div class="sidebar-foot"><div class="save-state" id="saveState">Todas as alterações salvas</div><button class="secondary" id="logoutBtn">Sair</button></div>
+      </aside>
+      <main>
+        <header class="topbar"><div class="topbar-start"><button class="secondary" id="sidebarToggle" type="button" aria-expanded="true" aria-controls="sidebar">☰ Ocultar menu</button><h2 id="pageTitle">Dashboard</h2></div><div class="topbar-start"><button class="secondary" id="themeToggle" type="button" aria-label="Alternar tema">🌙 Escuro</button><span class="date" id="todayText"></span></div></header>
+        <div class="content" id="content"></div>
+      </main>
+    </div>
+  </section>
+  <dialog id="modal"><div class="modal-head" id="modalTitle"></div><div class="modal-body" id="modalBody"></div><div class="modal-actions"><button class="secondary" id="modalCancel">Cancelar</button><button class="primary" id="modalSave">Salvar</button></div></dialog>
+  <script>
+  'use strict';
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const statusLabels={normal:'Jornada normal',folga:'Folga',compensacao:'Compensação',ferias:'Férias',atestado:'Atestado',dispensa:'Dispensa médica',feriado:'Feriado',falta:'Falta'};
+  const defaultState={
+    settings:{username:'Cateringmcz',lastBackup:''},
+    sectors:[],
+    employees:[],schedules:{},leaves:[],notices:[],compensations:[],overtime:[],reminders:[],courses:[],credentials:[],delays:[]
+  };
+  let state=structuredClone(defaultState);
+  let currentUser=null, currentView='dashboard', modalAction=null, scaleSelection=null, activeScaleSchedule=null, activeScaleKey=null, scaleCopyUndo=null;
+  const scheduleSaveTimers=new Map();
+  function setSaveStatus(text){const el=$('#saveState');if(el)el.textContent=text;const sEl=$('#settingsSave');if(sEl)sEl.textContent=text}
+  async function api(path,options={}){
+    const {skipAuthRedirect=false,headers={},...rest}=options;
+    const response=await fetch(path,{credentials:'same-origin',...rest,headers:{...(rest.body?{'Content-Type':'application/json'}:{}),...headers}});
+    if(response.status===401&&!skipAuthRedirect){
+      currentUser=null;
+      $('#app').style.display='none';
+      $('#login').style.display='flex';
+      throw new Error('Sessão expirada. Faça login novamente.');
+    }
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok){const err=new Error(data.error||'Erro na comunicação com o servidor.');err.status=response.status;err.data=data;throw err;}
+    return data;
+  }
+  async function refreshState(){
+    const data=await api('/api/state');
+    state=normalizeState(data);
+  }
+  function queueScheduleSave(key,isDelete=false){
+    if(!key)return;
+    clearTimeout(scheduleSaveTimers.get(key));
+    setSaveStatus('Salvando...');
+    const timer=setTimeout(()=>flushScheduleSave(key,isDelete),300);
+    scheduleSaveTimers.set(key,timer);
+  }
+  async function flushScheduleSave(key,isDelete=false,useKeepalive=false){
+    scheduleSaveTimers.delete(key);
+    try{
+      if(isDelete){
+        await api(`/api/schedules/${encodeURIComponent(key)}`,{method:'DELETE',keepalive:useKeepalive});
+      }else{
+        await api(`/api/schedules/${encodeURIComponent(key)}`,{method:'PUT',body:JSON.stringify({cells:state.schedules[key]?.cells||{}}),keepalive:useKeepalive});
+      }
+      if(scheduleSaveTimers.size===0)setSaveStatus('Todas as alterações salvas');
+    }catch(e){
+      setSaveStatus('Erro ao salvar');
+    }
+  }
+  window.addEventListener('beforeunload',()=>{
+    for(const [key,timer] of scheduleSaveTimers.entries()){
+      clearTimeout(timer);
+      const isDelete=!Object.prototype.hasOwnProperty.call(state.schedules,key);
+      flushScheduleSave(key,isDelete,true);
+    }
+  });
+  function normalizeState(data){const loaded=Object.assign(structuredClone(defaultState),data);loaded.notices=Array.isArray(loaded.notices)?loaded.notices:[];loaded.courses=Array.isArray(loaded.courses)?loaded.courses:[];loaded.credentials=Array.isArray(loaded.credentials)?loaded.credentials:[];loaded.delays=Array.isArray(loaded.delays)?loaded.delays:[];loaded.overtime=Array.isArray(loaded.overtime)?loaded.overtime:[];loaded.employees=(loaded.employees||[]).map(e=>{const addressParts=String(e.address||'').split(',').map(x=>x.trim()).filter(Boolean);return {...e,street:e.street||addressParts[0]||'',houseNumber:e.houseNumber||addressParts.find(x=>/^n.?[ºo°]*\s*\d/i.test(x)||/^n[uú]mero/i.test(x)||/^\d+$/.test(x))?.replace(/^n.?[ºo°]*\s*/i,'')||'',neighborhood:e.neighborhood||addressParts[1]||'',city:e.city||addressParts[2]||'',dependentsList:Array.isArray(e.dependentsList)?e.dependentsList:(e.dependentName?[e.dependentName]:[]),childrenList:Array.isArray(e.childrenList)?e.childrenList:(e.childName?[{name:e.childName,age:e.childAge||''}]:[])} });loaded.delays=loaded.delays.map(d=>{const employee=loaded.employees.find(e=>e.id===d.employeeId);return {...d,employeeName:employee?.name||d.employeeName||''};});loaded.overtime=loaded.overtime.map(o=>{const delay=loaded.delays.find(d=>d.id===o.sourceDelayId);const employeeId=o.employeeId||delay?.employeeId||'';const employee=loaded.employees.find(e=>e.id===employeeId);return {...o,employeeId,sectorId:o.sectorId||employee?.sectorId||delay?.sectorId||'',employeeName:o.employeeName||employee?.name||delay?.employeeName||''};});loaded.leaves=loaded.leaves.map(x=>({...x,type:x.type==='Dispensa médica'?'Atestado':x.type}));return loaded}
+  function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+  function maskCPF(v){const d=String(v||'').replace(/\D/g,'').slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2')}
+  function isValidCPF(v){const d=String(v||'').replace(/\D/g,'');if(!d)return true;if(d.length!==11||/^(\d)\1{10}$/.test(d))return false;let s=0;for(let i=0;i<9;i++)s+=Number(d[i])*(10-i);let r=(s*10)%11;if(r===10||r===11)r=0;if(r!==Number(d[9]))return false;s=0;for(let i=0;i<10;i++)s+=Number(d[i])*(11-i);r=(s*10)%11;if(r===10||r===11)r=0;return r===Number(d[10])}
+  function maskCEP(v){const d=String(v||'').replace(/\D/g,'').slice(0,8);return d.replace(/(\d{5})(\d)/,'$1-$2')}
+  function maskPhone(v){const d=String(v||'').replace(/\D/g,'').slice(0,11);if(d.length<=10)return d.replace(/(\d{2})(\d)/,'($1) $2').replace(/(\d{4})(\d)/,'$1-$2');return d.replace(/(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d)/,'$1-$2')}
+  function formatTimeInput(v){
+    const s=String(v||'').trim();
+    if(!s||/[a-zA-ZÀ-ÿ]/.test(s))return v;
+    if(/^\d{1,2}:\d{1,2}$/.test(s)){
+      const [hh,mm]=s.split(':');
+      const h=Math.min(23,Number(hh));
+      const m=mm.length===1?Math.min(59,Number(mm)*10):Math.min(59,Number(mm));
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+    }
+    const d=s.replace(/\D/g,'').slice(0,4);
+    if(!d)return v;
+    if(d.length<=2){
+      const h=Math.min(23,Number(d));
+      return `${String(h).padStart(2,'0')}:00`;
+    }
+    if(d.length===3){
+      const h=Math.min(23,Number(d[0]));
+      const m=Math.min(59,Number(d.slice(1)));
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+    }
+    const h=Math.min(23,Number(d.slice(0,2)));
+    const m=Math.min(59,Number(d.slice(2,4)));
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  }
+  function maskTimeOrText(v){
+    const raw=String(v??'');
+    if(/[a-zA-ZÀ-ÿ]/.test(raw))return raw;
+    const d=raw.replace(/\D/g,'').slice(0,4);
+    if(d.length<=2)return d;
+    return `${d.slice(0,2)}:${d.slice(2)}`;
+  }
+  function cellStatusClass(cell){
+    const raw=String(cell?.status||cell?.entry||cell?.value||'').trim().toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(!raw)return 'normal';
+    if(raw.includes('folga'))return 'folga';
+    if(raw.includes('compensac'))return 'compensacao';
+    if(raw.includes('ferias'))return 'ferias';
+    if(raw.includes('atestado'))return 'atestado';
+    if(raw.includes('dispensa'))return 'dispensa';
+    if(raw.includes('feriado'))return 'feriado';
+    if(raw.includes('falta'))return 'falta';
+    return 'normal';
+  }
+  function exportCSV(filename,headers,rows){
+    const csvEsc=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+    const lines=[headers.map(csvEsc).join(';'),...rows.map(r=>r.map(csvEsc).join(';'))];
+    const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href);
+  }
+  function calcNightShiftClient(entry,exit){
+    const e=String(entry||'').trim(),x=String(exit||'').trim();
+    if(!/^\d{1,2}:\d{2}$/.test(e)||!/^\d{1,2}:\d{2}$/.test(x))return {nightMinutes:0,nightHours:0};
+    const start=timeMinutes(e);
+    let end=timeMinutes(x);
+    if(end<=start)end+=1440;
+    let nightMinutes=0;
+    for(const [ws,we] of [[0,300],[1320,1740],[2760,3180]]){
+      nightMinutes+=Math.max(0,Math.min(end,we)-Math.max(start,ws));
+    }
+    return {nightMinutes,nightHours:Math.round((nightMinutes/52.5)*100)/100};
+  }
+  function hasNightShift(entry,exit){return calcNightShiftClient(entry,exit).nightMinutes>0}
+  function monthlyNightRecords(y,m){
+    const prefix=`${y}-${String(m+1).padStart(2,'0')}-`;
+    const map=new Map();
+    Object.entries(state.schedules).filter(([k])=>k.startsWith(prefix)).forEach(([schedule,data])=>{
+      const sector=schedule.slice(prefix.length);
+      Object.entries(data.cells||{}).forEach(([cellKey,cell])=>{
+        const lastDash=cellKey.lastIndexOf('-');
+        if(lastDash<=0)return;
+        const employeeId=cellKey.slice(0,lastDash),day=Number(cellKey.slice(lastDash+1));
+        const entry=cell.entry??cell.value??'',exit=cell.exit||'';
+        const {nightMinutes,nightHours}=calcNightShiftClient(entry,exit);
+        if(nightMinutes<=0)return;
+        const date=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        map.set(`${employeeId}|${date}`,{date,employeeId,type:`Adicional noturno — Escala (${sectorName(sector)})`,period:`${entry} às ${exit}`,nightMinutes,nightHours,observation:`${nightHours}h noturnas (${nightMinutes} min entre 22h e 05h)`});
+      });
+    });
+    state.delays.forEach(x=>{
+      const d=parseDate(x.date);
+      if(!d||d.getFullYear()!==y||d.getMonth()!==m)return;
+      const mins=Number(x.nightMinutes)||0,hrs=Number(x.nightHours)||0;
+      if(mins<=0)map.delete(`${x.employeeId}|${x.date}`);
+      else map.set(`${x.employeeId}|${x.date}`,{date:x.date,employeeId:x.employeeId,type:'Adicional noturno — Ponto/Atraso',period:`${x.actualEntry||x.expectedEntry} às ${x.actualExit||x.expectedExit}`,nightMinutes:mins,nightHours:hrs,observation:`${hrs}h noturnas (${mins} min entre 22h e 05h)`});
+    });
+    return Array.from(map.values()).sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function dateOnly(d){if(!d)return '';const s=String(d).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const [y,m,day]=s.split('-');return `${day}/${m}/${y}`}
+  function formatDateBR(d){return dateOnly(d)}
+  function today(){const d=new Date();return d.toISOString().slice(0,10)}
+  function parseDate(s){if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+  function addDays(s,n){const d=parseDate(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+  function diffDays(a,b){return Math.round((parseDate(b)-parseDate(a))/86400000)+1}
+  function daysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+  function isScheduledFolga(cell){return cell.status==='folga'||/^folga$/i.test(String(cell.entry??cell.value??'').trim())}
+  function sectorName(id){return state.sectors.find(s=>s.id===id)?.name||'—'}
+  function employeeName(id){const employee=state.employees.find(e=>e.id===id);if(employee?.name)return employee.name;const overtime=state.overtime?.find(x=>x.employeeId===id&&x.employeeName);if(overtime?.employeeName)return overtime.employeeName;const delay=state.delays?.find(x=>x.employeeId===id&&x.employeeName);return delay?.employeeName||'—'}
+  function scheduleKey(year,month,sector){return `${year}-${String(month+1).padStart(2,'0')}-${sector}`}
+  function openModal(title,html,onSave){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modalSave').textContent='Salvar';$('#modalCancel').hidden=false;modalAction=onSave;$('#modal').showModal()}
+  function closeModal(){if(modalAction)modalAction=null;$('#modal').close()}
+  function clearScaleCopyUndo(){scaleCopyUndo=null;const button=$('#undoCopyScale');if(button)button.hidden=true}
+  $('#modalCancel').onclick=closeModal;
+  $('#modalSave').onclick=async()=>{
+    if(!modalAction){$('#modal').close();return}
+    const btn=$('#modalSave');
+    btn.disabled=true;
+    try{
+      const result=await modalAction();
+      if(result!==false){modalAction=null;$('#modal').close()}
+    }catch(err){
+      alert(err.message||'Erro ao salvar.');
+    }finally{
+      btn.disabled=false;
+    }
+  };
+  $('#togglePass').onclick=()=>{const p=$('#loginPass');p.type=p.type==='password'?'text':'password';$('#togglePass').textContent=p.type==='password'?'Mostrar':'Ocultar'};
+  $('#loginForm').onsubmit=async e=>{
+    e.preventDefault();
+    $('#loginError').textContent='';
+    const username=$('#loginUser').value.trim(),password=$('#loginPass').value;
+    try{
+      const res=await api('/api/auth/login',{method:'POST',body:JSON.stringify({username,password}),skipAuthRedirect:true});
+      currentUser=res.user;
+      $('#loginPass').value='';
+      await showApp();
+    }catch(err){
+      $('#loginError').textContent=err.message||'Usuário ou senha incorretos.';
+    }
+  };
+  $('#logoutBtn').onclick=async()=>{
+    try{await api('/api/auth/logout',{method:'POST',skipAuthRedirect:true})}catch{}
+    currentUser=null;
+    location.reload();
+  };
+  document.addEventListener('keydown',event=>{
+    if(currentView!=='scales'||!scaleSelection||!activeScaleSchedule||!['Delete','Backspace'].includes(event.key))return;
+    event.preventDefault();
+    clearScaleCopyUndo();
+    const {dayStart,dayEnd,columnStart,columnEnd}=scaleSelection;
+    $$('.scale-table td.employee-cell').forEach(cell=>{
+      const day=Number(cell.dataset.day),column=Number(cell.dataset.column);
+      if(day<dayStart||day>dayEnd||column<columnStart||column>columnEnd)return;
+      delete activeScaleSchedule.cells[`${cell.dataset.employee}-${day}`];
+      $$('input',cell).forEach(input=>input.value='');
+      cell.classList.remove('range-selected','folga','compensacao','ferias','atestado','dispensa','feriado','falta');
+      cell.classList.add('normal');
+    });
+    scaleSelection=null;
+    queueScheduleSave(activeScaleKey);
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(currentView!=='scales'||!scaleSelection||event.target.closest('.scale-table'))return;
+    scaleSelection=null;
+    $$('.range-selected').forEach(cell=>cell.classList.remove('range-selected'));
+  });
+  $('#sidebarToggle').onclick=()=>{const shell=$('.shell'),hidden=shell.classList.toggle('sidebar-hidden');localStorage.setItem('mcz-sidebar-hidden',hidden?'1':'0');updateSidebarToggle(hidden)};
+  function updateSidebarToggle(hidden){const button=$('#sidebarToggle');button.textContent=hidden?'☰ Mostrar menu':'☰ Ocultar menu';button.setAttribute('aria-expanded',String(!hidden))}
+  function applyTheme(theme){document.documentElement.dataset.theme=theme==='dark'?'dark':'light';const button=$('#themeToggle');if(button){button.textContent=theme==='dark'?'☀️ Claro':'🌙 Escuro';button.setAttribute('aria-label',theme==='dark'?'Ativar tema claro':'Ativar tema escuro')} }
+  $('#themeToggle').onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem('mcz-theme',next);applyTheme(next)};
+  applyTheme(localStorage.getItem('mcz-theme')||'light');
+  const isOperational=()=>currentUser?.role==='operational';
+  const motoristasSector=()=>state.sectors.find(s=>s.active&&!s.deleted&&s.name.trim().toLocaleLowerCase('pt-BR')==='motoristas');
+  async function showApp(){
+    await refreshState();
+    $('#login').style.display='none';
+    $('#app').style.display='block';
+    applyTheme(localStorage.getItem('mcz-theme')||'light');
+    const sidebarHidden=localStorage.getItem('mcz-sidebar-hidden')==='1';
+    $('.shell').classList.toggle('sidebar-hidden',sidebarHidden);
+    updateSidebarToggle(sidebarHidden);
+    $$('.nav button').forEach(button=>{button.hidden=isOperational()&&!['scales','employees','courses','credentials'].includes(button.dataset.view)});
+    $('#todayText').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'});
+    setSaveStatus('Todas as alterações salvas');
+    navigate(isOperational()?'scales':'dashboard');
+  }
+  (async()=>{
+    try{
+      const res=await api('/api/auth/me',{skipAuthRedirect:true});
+      if(res?.user){currentUser=res.user;await showApp();}
+    }catch{}
+  })();
+  $$('.nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
+  function navigate(view){if(isOperational()&&!['scales','employees','courses','credentials'].includes(view))view='scales';currentView=view;$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const titles={dashboard:'Dashboard',scales:'Escalas Mensais',employees:'Colaboradores',courses:'Cursos dos colaboradores',credentials:'Credenciais',delays:'Atrasos',sectors:'Setores',leave:'Férias e Afastamentos',compensations:'Compensações',overtime:'Horas Extras',reminders:'Lembretes',settings:'Configurações'};$('#pageTitle').textContent=titles[view];render();}
+  function render(){const c=$('#content');if(currentView==='dashboard')renderDashboard(c);if(currentView==='sectors')renderSectors(c);if(currentView==='employees')renderEmployees(c);if(currentView==='courses')renderCourses(c);if(currentView==='credentials')renderCredentials(c);if(currentView==='delays')renderDelays(c);if(currentView==='scales')renderScales(c);if(currentView==='leave')renderLeave(c);if(currentView==='compensations')renderCompensations(c);if(currentView==='overtime')renderOvertime(c);if(currentView==='reminders')renderReminders(c);if(currentView==='settings')renderSettings(c)}
+  function formField(label,name,value='',type='text',options='',extraAttrs=''){return options?`<div class="field"><label>${label}</label><select name="${name}" ${extraAttrs}>${options}</select></div>`:`<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${extraAttrs}></div>`}
+  function getFormValues(body){const data={};$$('[name]',body).forEach(x=>data[x.name]=x.value);return data}
+  function renderDashboard(c){
+    const y=new Date().getFullYear(),m=new Date().getMonth(),t=today();
+    const active=state.employees.filter(e=>e.status==='ativo').length;
+    const future=(arr,start,end,days)=>arr.filter(x=>{const s=parseDate(x[start]),e=parseDate(x[end]);return s>=parseDate(t)&&s<=parseDate(addDays(t,days))}).length;
+    const overtimeMonth=state.overtime.filter(x=>{const d=parseDate(x.date);return d&&d.getFullYear()===y&&d.getMonth()===m}).reduce((n,x)=>n+(Number(x.manualHours)||0),0);
+    const nightHoursMonth=Math.round(monthlyNightRecords(y,m).reduce((n,x)=>n+x.nightHours,0)*100)/100;
+    const folgas=Object.entries(state.schedules).filter(([k])=>k.startsWith(`${y}-${String(m+1).padStart(2,'0')}-`)).reduce((n,[,v])=>n+Object.values(v.cells||{}).filter(isScheduledFolga).length,0);
+    const currentVac=state.leaves.filter(x=>x.type==='Férias'&&x.start<=t&&x.end>=t).length;
+    const currentAbs=state.leaves.filter(x=>x.type==='Atestado'&&x.start<=t&&x.end>=t).length;
+    const activeNotices=state.notices.filter(x=>x.start<=t&&x.end>=t).length;
+    const upcomingNotices=state.notices.filter(x=>x.end>=t&&x.end<=addDays(t,30)).sort((a,b)=>a.end.localeCompare(b.end));
+    const pendingComp=state.compensations.filter(x=>x.status==='pendente'||x.status==='programada').length;
+    c.innerHTML=`<div class="cards">
+      <div class="card blue dashboard-link" role="button" tabindex="0" data-dashboard-detail="employees-active"><small>Total de colaboradores</small><strong>${active}</strong></div><div class="card gray dashboard-link" role="button" tabindex="0" data-dashboard-detail="folgas-month"><small>Folgas programadas no mês</small><strong>${folgas}</strong></div><div class="card gold dashboard-link" role="button" tabindex="0" data-dashboard-detail="vacations-current"><small>Em férias agora</small><strong>${currentVac}</strong></div><div class="card red dashboard-link" role="button" tabindex="0" data-dashboard-detail="absences-current"><small>Atestados em andamento</small><strong>${currentAbs}</strong></div>
+      <div class="card gold dashboard-link" role="button" tabindex="0" data-dashboard-detail="vacations-starting"><small>Férias iniciando em 30 dias</small><strong>${future(state.leaves.filter(x=>x.type==='Férias'),'start','end',30)}</strong></div><div class="card red dashboard-link" role="button" tabindex="0" data-dashboard-detail="absences-ending"><small>Afastamentos próximos do término</small><strong>${future(state.leaves.filter(x=>x.type==='Atestado'),'end','end',7)}</strong></div><div class="card blue dashboard-link" role="button" tabindex="0" data-dashboard-detail="notices-current"><small>Avisos prévios em andamento</small><strong>${activeNotices}</strong></div><div class="card blue dashboard-link" role="button" tabindex="0" data-dashboard-detail="compensations-pending"><small>Compensações pendentes</small><strong>${pendingComp}</strong></div><div class="card gray dashboard-link" role="button" tabindex="0" data-dashboard-detail="overtime-month"><small>Horas extras no mês</small><strong>${overtimeMonth}h</strong></div><div class="card blue dashboard-link" role="button" tabindex="0" data-dashboard-detail="night-month"><small>Adicional noturno no mês</small><strong>${nightHoursMonth}h</strong></div>
+    </div><div class="grid2"><div class="panel"><div class="panel-head">LEMBRETES IMPORTANTES</div><div class="panel-body" id="dashAlerts"></div></div><div class="panel"><div class="panel-head">Colaboradores por setor</div><div class="panel-body bar-list" id="sectorBars"></div></div></div><div class="grid2"><div class="panel"><div class="panel-head">Horas extras por setor</div><div class="panel-body bar-list" id="overtimeBars"></div></div><div class="panel"><div class="panel-head">Situação das compensações</div><div class="panel-body bar-list" id="compBars"></div></div></div>`;
+    const visibleSectors=state.sectors.filter(s=>!s.deleted);
+    $('#sectorBars').innerHTML=barRows(visibleSectors.map(s=>[s.name,state.employees.filter(e=>e.sectorId===s.id&&e.status==='ativo').length,`employees-sector:${s.id}`]));
+    $('#overtimeBars').innerHTML=barRows(visibleSectors.map(s=>[s.name,state.overtime.filter(x=>x.sectorId===s.id).reduce((n,x)=>n+(Number(x.manualHours)||0),0),`overtime-sector:${s.id}`]));
+    $('#compBars').innerHTML=barRows([{name:'Pendente',n:pendingComp},{name:'Compensada',n:state.compensations.filter(x=>x.status==='compensada').length},{name:'Programada',n:state.compensations.filter(x=>x.status==='programada').length}].map(x=>[x.name,x.n,`comp-status:${x.name.toLowerCase()}`]));
+    renderAutoAlerts($('#dashAlerts'),4);
+    $('#compBars').closest('.grid2').insertAdjacentHTML('afterend',`<div class="panel"><div class="panel-head">Avisos prévios próximos do término</div><div class="panel-body">${upcomingNotices.length?upcomingNotices.map(x=>`<div class="alert future dashboard-link" role="button" tabindex="0" data-dashboard-detail="notices-upcoming">${esc(employeeName(x.employeeId))} — ${esc(x.type)} — término em ${esc(dateOnly(x.end))}</div>`).join(''):'<div class="alert done">Nenhum aviso prévio próximo do término.</div>'}</div></div>`);
+    c.onclick=event=>{const item=event.target.closest('[data-dashboard-detail]');if(item)openDashboardDetails(item.dataset.dashboardDetail)};
+    c.onkeydown=event=>{if(['Enter',' '].includes(event.key)&&event.target.matches('[data-dashboard-detail]')){event.preventDefault();openDashboardDetails(event.target.dataset.dashboardDetail)}};
+  }
+  function dashboardDetails(key){
+    const [group,value]=key.split(':'),y=new Date().getFullYear(),m=new Date().getMonth(),t=today(),end30=addDays(t,30),end7=addDays(t,7);
+    const record=(date,employeeId,type,observation,period='')=>({date,employee:employeeName(employeeId),type,period,observation:observation||'Sem observações'});
+    if(key==='employees-active')return state.employees.filter(x=>x.status==='ativo').map(x=>record('',x.id,x.role||'Colaborador',x.notes));
+    if(key.startsWith('employees-sector:'))return state.employees.filter(x=>x.status==='ativo'&&x.sectorId===value).map(x=>record('',x.id,x.role||'Colaborador',x.notes));
+    if(key==='folgas-month')return Object.entries(state.schedules).filter(([schedule])=>schedule.startsWith(`${y}-${String(m+1).padStart(2,'0')}-`)).flatMap(([schedule,data])=>Object.entries(data.cells||{}).filter(([,cell])=>isScheduledFolga(cell)).map(([cellKey,cell])=>{const [,month,sector]=schedule.split('-'),day=Number(cellKey.split('-').pop());return record(`${y}-${month}-${String(day).padStart(2,'0')}`,cellKey.slice(0,cellKey.lastIndexOf('-')), 'Folga programada',cell.notes||cell.observation||cell.entry||cell.value||'Folga registrada na escala',sectorName(sector))}));
+    if(key==='vacations-current')return state.leaves.filter(x=>x.type==='Férias'&&x.start<=t&&x.end>=t).map(x=>record(x.start,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(key==='absences-current')return state.leaves.filter(x=>x.type==='Atestado'&&x.start<=t&&x.end>=t).map(x=>record(x.start,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(key==='vacations-starting')return state.leaves.filter(x=>x.type==='Férias'&&x.start>=t&&x.start<=end30).map(x=>record(x.start,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(key==='absences-ending')return state.leaves.filter(x=>x.type==='Atestado'&&x.end>=t&&x.end<=end7).map(x=>record(x.end,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(key==='notices-current')return state.notices.filter(x=>x.start<=t&&x.end>=t).map(x=>record(x.start,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(key==='notices-upcoming')return state.notices.filter(x=>x.end>=t&&x.end<=end30).sort((a,b)=>a.end.localeCompare(b.end)).map(x=>record(x.end,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(key==='compensations-pending'||group==='comp-status')return state.compensations.filter(x=>group==='comp-status'?x.status===value:key==='compensations-pending'&&(x.status==='pendente'||x.status==='programada')).map(x=>record(x.workDate||x.leaveDate,x.employeeId,`Compensação — ${x.status}`,x.notes,`Trabalhou: ${x.workDate||'—'}; folga: ${x.leaveDate||'—'}; ${x.hours||0}h`));
+    if(key==='overtime-month')return state.overtime.filter(x=>{const date=parseDate(x.date);return date&&date.getFullYear()===y&&date.getMonth()===m}).map(x=>record(x.date,x.employeeId,`Hora extra — ${x.status}`,x.notes||x.reason,`${Number(x.manualHours)||0}h`));
+    if(key==='night-month')return monthlyNightRecords(y,m).map(x=>record(x.date,x.employeeId,x.type,x.observation,`${x.nightHours}h (${x.period})`));
+    if(group==='overtime-sector')return state.overtime.filter(x=>x.sectorId===value).map(x=>record(x.date,x.employeeId,`Hora extra — ${x.status}`,x.notes||x.reason,`${Number(x.manualHours)||0}h`));
+    if(group==='reminder-leave')return state.leaves.filter(x=>x.id===value).map(x=>record(x.start,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(group==='reminder-notice')return state.notices.filter(x=>x.id===value).map(x=>record(x.end,x.employeeId,x.type,x.notes,`${x.start} a ${x.end}`));
+    if(group==='reminder-overtime')return state.overtime.filter(x=>x.id===value).map(x=>record(x.date,x.employeeId,`Hora extra — ${x.status}`,x.notes||x.reason,`${Number(x.manualHours)||0}h`));
+    if(group==='reminder-compensation')return state.compensations.filter(x=>x.id===value).map(x=>record(x.workDate||x.leaveDate,x.employeeId,`Compensação — ${x.status}`,x.notes,`Trabalhou: ${x.workDate||'—'}; folga: ${x.leaveDate||'—'}`));
+    return [];
+  }
+  function formatDashboardDate(value){const date=parseDate(value);return date?date.toLocaleDateString('pt-BR'):value||'—'}
+  function openDashboardDetails(key){const item=$(`[data-dashboard-detail="${CSS.escape(key)}"]`);let title=item?.querySelector('small')?.textContent;if(!title&&item?.classList.contains('bar-row'))title=`${item.closest('.panel')?.querySelector('.panel-head')?.textContent||'Detalhes'} — ${item.querySelector('span')?.textContent||''}`;if(!title)title=item?.textContent.trim()||'Detalhes do dashboard';const rows=dashboardDetails(key);const html=rows.length?`<div style="overflow:auto"><table><thead><tr><th>Data</th><th>Colaborador</th><th>Informação</th><th>Período / total</th><th>Observações</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(formatDashboardDate(x.date))}</td><td>${esc(x.employee)}</td><td>${esc(x.type)}</td><td>${esc(x.period||'—')}</td><td>${esc(x.observation)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="alert done">Nenhum registro encontrado para esta opção.</div>';openModal(title,html,null);$('#modalSave').textContent='Fechar';$('#modalCancel').hidden=true}
+  function barRows(items){const max=Math.max(1,...items.map(x=>Number(x[1])));return items.map(([name,n,key])=>`<div class="bar-row dashboard-link" role="button" tabindex="0" data-dashboard-detail="${esc(key)}"><span>${esc(name)}</span><div class="bar"><i style="width:${Math.round(n/max*100)}%"></i></div><b>${n}</b></div>`).join('')}
+  function renderAutoAlerts(el,limit=100){
+    const t=today(),limitDate=addDays(t,60),alerts=[];
+    state.leaves.forEach(x=>{if(x.start>=t&&diffDays(t,x.start)<=30)alerts.push({date:x.start,text:`Início de ${x.type.toLowerCase()}: ${employeeName(x.employeeId)} em ${dateOnly(x.start)}`,detailKey:`reminder-leave:${x.id}`});if(x.end>=t&&diffDays(t,x.end)<=30)alerts.push({date:x.end,text:`Término de ${x.type.toLowerCase()}: ${employeeName(x.employeeId)} em ${dateOnly(x.end)}`,detailKey:`reminder-leave:${x.id}`});if(x.returnDate&&x.returnDate>=t&&diffDays(t,x.returnDate)<=30)alerts.push({date:x.returnDate,text:`Retorno previsto: ${employeeName(x.employeeId)} em ${dateOnly(x.returnDate)}`,detailKey:`reminder-leave:${x.id}`})});
+    state.notices.filter(x=>x.end>=t&&x.end<=addDays(t,30)).forEach(x=>alerts.push({date:x.end,text:`Término do aviso prévio: ${employeeName(x.employeeId)} — ${x.type} em ${dateOnly(x.end)}`,detailKey:`reminder-notice:${x.id}`}));
+    state.overtime.filter(x=>x.status==='pendente').forEach(x=>alerts.push({date:x.date,text:`Hora extra pendente: ${employeeName(x.employeeId)} em ${dateOnly(x.date)}`,detailKey:`reminder-overtime:${x.id}`}));
+    state.compensations.filter(x=>x.status==='pendente'||x.status==='programada').forEach(x=>alerts.push({date:x.leaveDate||x.workDate,text:`Compensação pendente: ${employeeName(x.employeeId)}`,detailKey:`reminder-compensation:${x.id}`}));
+    state.employees.forEach(e=>{
+      if(e.periodicDate){const expiry=addDays(e.periodicDate,365);if(expiry<=limitDate)alerts.push({date:expiry,text:expiry<t?`Periódico vencido: ${e.name} (vencimento ${dateOnly(expiry)})`:`Periódico vence em 2 meses: ${e.name} em ${dateOnly(expiry)}`,detailKey:'employees-active'});}
+      if(e.cnhExpiry&&e.cnhExpiry<=limitDate)alerts.push({date:e.cnhExpiry,text:e.cnhExpiry<t?`CNH vencida: ${e.name}`:`CNH vence em 2 meses: ${e.name} em ${dateOnly(e.cnhExpiry)}`,detailKey:'employees-active'});
+    });
+    state.courses.forEach(x=>{if(x.expiry&&x.expiry<=limitDate)alerts.push({date:x.expiry,text:x.expiry<t?`Curso vencido: ${x.name} — ${employeeName(x.employeeId)}`:`Curso vence em 2 meses: ${x.name} — ${employeeName(x.employeeId)} em ${dateOnly(x.expiry)}`,detailKey:'employees-active'});});
+    state.credentials.filter(x=>x.type==='Temporária'&&x.expiry&&x.expiry<=limitDate).forEach(x=>alerts.push({date:x.expiry,text:x.expiry<t?`Credencial vencida: ${employeeName(x.employeeId)}`:`Credencial vence em 2 meses: ${employeeName(x.employeeId)} em ${dateOnly(x.expiry)}`,detailKey:'employees-active'}));
+    alerts.sort((a,b)=>a.date.localeCompare(b.date));
+    el.innerHTML=alerts.slice(0,limit).map(a=>{const cls=a.date<t?'day':a.date===t?'day':'future';return `<div class="alert ${cls} dashboard-link" role="button" tabindex="0" data-dashboard-detail="${esc(a.detailKey)}">${esc(a.text)}</div>`}).join('')||'<div class="alert done">Nenhum lembrete pendente.</div>';
+  }
+  function renderSectors(c){
+    c.innerHTML=`<div class="toolbar"><h3>Setores</h3><button class="primary" id="addSector">Adicionar setor</button><label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="showDeletedSectors"> Mostrar excluídos</label></div><div class="panel"><table><thead><tr><th>Ordem</th><th>Nome</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="sectorRows"></tbody></table></div>`;
+    const draw=()=>{
+      const showDeleted=$('#showDeletedSectors')?.checked;
+      const list=[...state.sectors].filter(s=>showDeleted||!s.deleted).sort((a,b)=>a.order-b.order);
+      $('#sectorRows').innerHTML=list.length?list.map(s=>`<tr><td>${s.order}</td><td>${esc(s.name)}</td><td>${s.deleted?'<span class="status-inactive">Excluído</span>':s.active?'<span class="status-active">Ativo</span>':'<span class="pill">Inativo</span>'}</td><td class="actions"><button class="secondary" data-edit="${s.id}">Editar</button>${s.deleted?'':`<button class="danger" data-delete="${s.id}">Excluir</button>`}</td></tr>`).join(''):'<tr><td colspan="4">Nenhum setor ativo cadastrado.</td></tr>';
+      $$('[data-edit]',c).forEach(b=>b.onclick=()=>editSector(b.dataset.edit));
+      $$('[data-delete]',c).forEach(b=>b.onclick=async()=>{const s=state.sectors.find(x=>x.id===b.dataset.delete);if(!s||!confirm(`Excluir o setor "${s.name}"? Ele será removido da listagem, preservando históricos e escalas.`))return;try{setSaveStatus('Salvando...');await api(`/api/sectors/${encodeURIComponent(s.id)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');draw()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+    };
+    $('#addSector').onclick=()=>editSector(null);
+    $('#showDeletedSectors').onchange=draw;
+    draw();
+  }
+  function editSector(id){const s=id?state.sectors.find(x=>x.id===id):{name:'',active:true,order:state.sectors.length+1};openModal(id?'Editar setor':'Novo setor',`<div class="modal-grid">${formField('Nome do setor','name',s.name)}${formField('Situação','active',s.active?'Ativo':'Inativo','',`<option ${s.active?'selected':''}>Ativo</option><option ${!s.active?'selected':''}>Inativo</option>`)}${formField('Ordem','order',s.order,'number')}</div>`,async()=>{const v=getFormValues($('#modal'));if(!v.name.trim()){alert('Informe o nome do setor.');return false}const payload={name:v.name.trim(),active:v.active==='Ativo',order:Number(v.order)||s.order};setSaveStatus('Salvando...');try{if(id)await api(`/api/sectors/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(payload)});else await api('/api/sectors',{method:'POST',body:JSON.stringify(payload)});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message);return false}})}
+  function renderEmployees(c){
+    const operational=isOperational();
+    const sectorOpts=state.sectors.filter(s=>!s.deleted).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    c.innerHTML=`<div class="toolbar"><h3>${operational?'Cadastro de motoristas':'Colaboradores'}</h3><button class="primary" id="addEmployee">${operational?'Cadastrar motorista':'Cadastrar colaborador'}</button>${operational?'':`<input id="employeeSearch" placeholder="Pesquisar nome ou CPF"><select id="employeeSectorFilter"><option value="">Todos os setores</option>${sectorOpts}</select><select id="employeeStatusFilter"><option value="">Todas situações</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select><button class="secondary" id="exportEmployeesCsv">Exportar CSV</button>`}</div><div class="panel"><table><thead><tr><th>Nome</th><th>Função</th><th>Setor</th><th>Telefone</th><th>Horário</th><th>Situação</th>${operational?'':'<th>Ações</th>'}</tr></thead><tbody id="employeeRows"></tbody></table></div>`;
+    $('#addEmployee').onclick=()=>editEmployee(null);
+    if(!operational){
+      const applyFilter=()=>employeeRows();
+      $('#employeeSearch').oninput=applyFilter;
+      $('#employeeSectorFilter').onchange=applyFilter;
+      $('#employeeStatusFilter').onchange=applyFilter;
+      $('#exportEmployeesCsv').onclick=()=>{
+        const rows=filteredEmployees();
+        exportCSV(`colaboradores-${today()}.csv`,['Nome','CPF','Função','Setor','Telefone','E-mail','Entrada','Saída','Admissão','Situação'],rows.map(e=>[e.name,e.cpf,e.role,sectorName(e.sectorId),e.phone,e.email,e.entry,e.exit,formatDateBR(e.admission),e.status]));
+      };
+    }
+    employeeRows();
+  }
+  function filteredEmployees(){
+    const operational=isOperational(),driverSector=motoristasSector();
+    const q=($('#employeeSearch')?.value||'').toLowerCase();
+    const sector=$('#employeeSectorFilter')?.value||'';
+    const status=$('#employeeStatusFilter')?.value||'';
+    return state.employees.filter(e=>{
+      if(operational&&e.sectorId!==driverSector?.id)return false;
+      if(sector&&e.sectorId!==sector)return false;
+      if(status&&e.status!==status)return false;
+      if(q&&!e.name.toLowerCase().includes(q)&&!(e.cpf||'').toLowerCase().includes(q))return false;
+      return true;
+    });
+  }
+  function employeeRows(){
+    const operational=isOperational(),rows=filteredEmployees();
+    $('#employeeRows').innerHTML=rows.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.role||'—')}</td><td>${esc(sectorName(e.sectorId))}</td><td>${esc(e.phone||'—')}</td><td>${esc(e.entry||'')} às ${esc(e.exit||'')}${hasNightShift(e.entry,e.exit)?' <span class="pill">Noturno</span>':''}</td><td>${e.status==='ativo'?'<span class="status-active">Ativo</span>':'<span class="status-inactive">Inativo</span>'}</td>${operational?`<td class="actions"><button class="secondary" data-record="${e.id}">Ficha cadastral</button></td>`:`<td class="actions"><button class="secondary" data-edit="${e.id}">Editar</button><button class="secondary" data-record="${e.id}">Ficha cadastral</button><button class="danger" data-delete-employee="${e.id}">Excluir</button></td>`}</tr>`).join('');
+    $$('[data-record]',$('#employeeRows')).forEach(b=>b.onclick=()=>openEmployeeRecord(b.dataset.record));
+    if(!operational){
+      $$('[data-edit]',$('#employeeRows')).forEach(b=>b.onclick=()=>editEmployee(b.dataset.edit));
+      $$('[data-delete-employee]',$('#employeeRows')).forEach(b=>b.onclick=async()=>{
+        const employee=state.employees.find(e=>e.id===b.dataset.deleteEmployee);
+        if(!employee||!confirm(`Excluir o cadastro de ${employee.name}?`))return;
+        try{
+          setSaveStatus('Salvando...');
+          await api(`/api/employees/${encodeURIComponent(employee.id)}`,{method:'DELETE'});
+          await refreshState();setSaveStatus('Todas as alterações salvas');render();
+        }catch(err){
+          setSaveStatus('Erro ao salvar');
+          if(err.status===409&&err.data?.hasHistory){
+            if(confirm(`${err.message}\n\nDeseja INATIVAR o cadastro de ${employee.name} agora?`)){
+              try{
+                setSaveStatus('Salvando...');
+                await api(`/api/employees/${encodeURIComponent(employee.id)}`,{method:'PUT',body:JSON.stringify({...employee,status:'inativo'})});
+                await refreshState();setSaveStatus('Todas as alterações salvas');render();
+              }catch(e2){setSaveStatus('Erro ao salvar');alert(e2.message)}
+            }
+          }else{alert(err.message)}
+        }
+      });
+    }
+  }
+  function openEmployeeRecord(id){
+    const e=state.employees.find(x=>x.id===id);
+    if(!e)return;
+    const address=e.addressFull||[e.street,e.houseNumber,e.neighborhood,e.city].filter(Boolean).join(', ')+(e.cep?` - CEP ${e.cep}`:'');
+    const dependents=e.dependents==='Sim'&&(e.dependentsList||[]).length?(e.dependentsList||[]).join(', '):'Não informado';
+    const children=e.hasChildren==='Sim'&&(e.childrenList||[]).length?(e.childrenList||[]).map(x=>`${x.name||''}${x.age!==''&&x.age!=null?` (${x.age} anos)`:''}`).join(', '):'Não informado';
+    const courses=state.courses.filter(x=>x.employeeId===id);
+    const credentials=state.credentials.filter(x=>x.employeeId===id);
+    const item=(label,value,full=false)=>`<div class="employee-record-item${full?' full':''}"><b>${label}</b>${esc(value||'Não informado')}</div>`;
+    const html=`<div class="employee-record" id="employeeRecord">
+      <div class="employee-record-header"><img src="assets/LOGO CATERINGQUADRADA.png" alt="Catering MCZ"><div><h2>FICHA CADASTRAL</h2><p>CATERING MCZ - RH CONTROL</p></div></div>
+      <h3>Dados pessoais</h3><div class="employee-record-grid">
+        ${item('Nome completo',e.name,true)}${item('CPF',e.cpf)}${item('Data de nascimento',formatDateBR(e.birthDate))}
+        ${item('Sexo',e.sex)}${item('Estado civil',e.maritalStatus)}${item('Telefone / WhatsApp',e.phone)}${item('E-mail',e.email)}${item('Situação',e.status==='ativo'?'Ativo':'Inativo')}
+      </div><h3>Dados profissionais</h3><div class="employee-record-grid">
+        ${item('Função',e.role)}${item('Setor',sectorName(e.sectorId))}${item('Data de admissão',formatDateBR(e.admission))}
+        ${item('Horário de entrada',e.entry)}${item('Horário de saída',e.exit)}${item('Exame periódico',formatDateBR(e.periodicDate))}
+      </div><h3>Endereço</h3><div class="employee-record-grid">${item('Endereço completo',address,true)}${item('Rua / Avenida',e.street||e.address)}${item('Número',e.houseNumber)}${item('Bairro',e.neighborhood)}${item('Cidade',e.city)}${item('CEP',e.cep)}</div>
+      <h3>Dependentes e filhos</h3><div class="employee-record-grid">${item('Possui dependentes?',e.dependents)}${item('Dependentes',dependents,true)}${item('Possui filhos?',e.hasChildren)}${item('Filhos',children,true)}</div>
+      <h3>Documentos e habilitação</h3><div class="employee-record-grid">${item('CNH',e.cnhType||'Não informado')}${item('Vencimento da CNH',formatDateBR(e.cnhExpiry))}${item('Observações',e.notes,true)}</div>
+      <h3>Cursos cadastrados</h3><div class="employee-record-grid">${courses.length?courses.map(x=>item(x.name,`${formatDateBR(x.start)} a ${formatDateBR(x.expiry)}`,true)).join(''):item('Cursos','Nenhum curso cadastrado',true)}</div>
+      <h3>Credenciais</h3><div class="employee-record-grid">${credentials.length?credentials.map(x=>item(x.type,`Data: ${formatDateBR(x.date)}${x.expiry?` | Vencimento: ${formatDateBR(x.expiry)}`:''}`,true)).join(''):item('Credenciais','Nenhuma credencial cadastrada',true)}</div>
+    </div>`;
+    openModal(`Ficha cadastral - ${e.name}`,html,null);
+    $('#modalSave').textContent='Imprimir ficha';
+    $('#modalCancel').textContent='Fechar';
+    modalAction=()=>printEmployeeRecord();
+  }
+  function printEmployeeRecord(){
+    document.body.classList.add('employee-record-mode');
+    window.addEventListener('afterprint',()=>document.body.classList.remove('employee-record-mode'),{once:true});
+    window.print();
+  }
+  function editEmployee(id){
+    const operational=isOperational(),driverSector=operational?motoristasSector():null;
+    if(operational&&!driverSector)return alert('O setor Motoristas não está cadastrado. Solicite ao administrador que o cadastre.');
+    const e=id?state.employees.find(x=>x.id===id):{name:'',role:'',sectorId:operational?driverSector.id:(state.sectors.find(s=>s.active&&!s.deleted)?.id||''),entry:'',exit:'',status:'ativo',notes:'',cpf:'',phone:'',email:'',admission:'',periodicDate:'',birthDate:'',sex:'',maritalStatus:'',street:'',houseNumber:'',neighborhood:'',city:'',address:'',cep:'',dependents:'Não',dependentsList:[],hasChildren:'Não',childrenList:[],cnhType:'',cnhExpiry:''};
+    e.dependentsList=Array.isArray(e.dependentsList)?e.dependentsList:(e.dependentName?[e.dependentName]:[]);
+    e.childrenList=Array.isArray(e.childrenList)?e.childrenList:(e.childName?[{name:e.childName,age:e.childAge||''}]:[]);
+    const availableSectors=state.sectors.filter(s=>(s.active&&!s.deleted)||s.id===e.sectorId);
+    const opts=availableSectors.map(s=>`<option value="${s.id}" ${e.sectorId===s.id?'selected':''}>${esc(s.name)}${s.deleted?' (excluído)':''}</option>`).join('');
+    const fields=`${formField('Nome completo','name',e.name)}${operational?'':formField('Função','role',e.role)}${operational?'':formField('Setor','sectorId',e.sectorId,'',opts)}
+      ${formField('CPF','cpf',maskCPF(e.cpf||''))}${formField('Telefone / WhatsApp','phone',maskPhone(e.phone||''))}${formField('E-mail','email',e.email||'','email')}
+      ${formField('Data de admissão','admission',e.admission||'','date')}${formField('Data do exame periódico','periodicDate',e.periodicDate||'','date')}
+      ${formField('Data de nascimento','birthDate',e.birthDate||'','date')}${formField('Sexo','sex',e.sex||'','',`<option value="">Selecione</option><option ${e.sex==='Masculino'?'selected':''}>Masculino</option><option ${e.sex==='Feminino'?'selected':''}>Feminino</option>`)}
+      ${formField('Estado civil','maritalStatus',e.maritalStatus||'','',`<option value="">Selecione</option><option ${e.maritalStatus==='Solteiro(a)'?'selected':''}>Solteiro(a)</option><option ${e.maritalStatus==='Casado(a)'?'selected':''}>Casado(a)</option><option ${e.maritalStatus==='Divorciado(a)'?'selected':''}>Divorciado(a)</option><option ${e.maritalStatus==='Viúvo(a)'?'selected':''}>Viúvo(a)</option><option ${e.maritalStatus==='União estável'?'selected':''}>União estável</option>`)}
+      ${formField('CEP','cep',maskCEP(e.cep||''))}${formField('Rua / Avenida','street',e.street||e.address||'')}${formField('Número da casa','houseNumber',e.houseNumber||'')}${formField('Bairro','neighborhood',e.neighborhood||'')}${formField('Cidade','city',e.city||'')}${formField('Tem dependentes?','dependents',e.dependents||'Não','',`<option ${e.dependents==='Não'?'selected':''}>Não</option><option ${e.dependents==='Sim'?'selected':''}>Sim</option>`)}
+      <div class="field"><label>Nomes dos dependentes (um por linha)</label><textarea name="dependentsList">${esc(e.dependentsList.join('\n'))}</textarea></div>
+      ${formField('Tem filhos?','hasChildren',e.hasChildren||'Não','',`<option ${e.hasChildren==='Não'?'selected':''}>Não</option><option ${e.hasChildren==='Sim'?'selected':''}>Sim</option>`)}
+      <div class="field"><label>Filhos (Nome | idade, um por linha)</label><textarea name="childrenList">${esc(e.childrenList.map(x=>`${x.name||''}${x.age!==''&&x.age!=null?' | '+x.age:''}`).join('\n'))}</textarea></div>
+      ${formField('Tipo da CNH','cnhType',e.cnhType||'','',`<option value="">Não informado</option>${['A','B','C','D','E','ACC','AB','AC','AD','AE'].map(x=>`<option ${e.cnhType===x?'selected':''}>${x}</option>`).join('')}`)}
+      ${formField('Vencimento da CNH','cnhExpiry',e.cnhExpiry||'','date')}${formField('Entrada','entry',e.entry||'','time')}${formField('Saída','exit',e.exit||'','time')}
+      ${operational?'':formField('Situação','status',e.status,'',`<option value="ativo" ${e.status==='ativo'?'selected':''}>Ativo</option><option value="inativo" ${e.status==='inativo'?'selected':''}>Inativo</option>`)}
+      <div class="field"><label>Observações</label><textarea name="notes">${esc(e.notes||'')}</textarea></div>`;
+    openModal(id?'Editar colaborador':operational?'Cadastrar motorista':'Novo colaborador',`<div class="modal-grid">${fields}</div>`,async()=>{
+      const v=getFormValues($('#modal'));
+      if(!v.name.trim()){alert('Informe o nome.');return false}
+      if(!isValidCPF(v.cpf)){alert('CPF inválido. Verifique os dígitos digitados.');return false}
+      const dependentsList=(v.dependentsList||'').split('\n').map(x=>x.trim()).filter(Boolean);
+      const childrenList=(v.childrenList||'').split('\n').map(line=>{
+        const parts=line.split('|').map(x=>x.trim()).filter(Boolean);
+        return parts.length?{name:parts[0],age:parts[1]||''}:null;
+      }).filter(Boolean);
+      const address=[v.street,v.houseNumber?v.houseNumber:'',v.neighborhood,v.city].filter(Boolean).join(', ');
+      const obj={name:v.name.trim(),role:operational?'MOTORISTA':v.role.trim(),sectorId:operational?driverSector.id:v.sectorId,entry:v.entry,exit:v.exit,status:operational?'ativo':v.status,notes:v.notes,cpf:maskCPF(v.cpf),phone:maskPhone(v.phone),email:v.email.trim(),admission:v.admission,periodicDate:v.periodicDate,birthDate:v.birthDate,sex:v.sex,maritalStatus:v.maritalStatus,street:v.street,houseNumber:v.houseNumber,neighborhood:v.neighborhood,city:v.city,address,addressFull:`${address}${v.cep?' - CEP '+maskCEP(v.cep):''}`,cep:maskCEP(v.cep),dependents:v.dependents,dependentsList,hasChildren:v.hasChildren,childrenList,cnhType:v.cnhType,cnhExpiry:v.cnhExpiry};
+      setSaveStatus('Salvando...');
+      try{
+        if(id)await api(`/api/employees/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});
+        else await api('/api/employees',{method:'POST',body:JSON.stringify(obj)});
+        await refreshState();
+        setSaveStatus('Todas as alterações salvas');
+        render();
+      }catch(err){
+        setSaveStatus('Erro ao salvar');
+        alert(err.message);
+        return false;
+      }
+    });
+    const cpfEl=$('[name="cpf"]',$('#modal')),phoneEl=$('[name="phone"]',$('#modal')),cepEl=$('[name="cep"]',$('#modal'));
+    if(cpfEl){cpfEl.maxLength=14;cpfEl.oninput=()=>{cpfEl.value=maskCPF(cpfEl.value)}}
+    if(phoneEl){phoneEl.maxLength=15;phoneEl.oninput=()=>{phoneEl.value=maskPhone(phoneEl.value)}}
+    if(cepEl){
+      cepEl.maxLength=9;
+      let lastCep=(e.cep||'').replace(/\D/g,'');
+      cepEl.oninput=async()=>{
+        cepEl.value=maskCEP(cepEl.value);
+        const digits=cepEl.value.replace(/\D/g,'');
+        if(digits.length<8){lastCep='';return}
+        if(digits.length===8&&digits!==lastCep){
+          lastCep=digits;
+          try{
+            const r=await fetch(`https://viacep.com.br/ws/${digits}/json/`);
+            if(!r.ok)return;
+            const d=await r.json();
+            if(d.erro)return;
+            const st=$('[name="street"]',$('#modal')),nb=$('[name="neighborhood"]',$('#modal')),ct=$('[name="city"]',$('#modal'));
+            if(st)st.value=d.logradouro||'';
+            if(nb)nb.value=d.bairro||'';
+            if(ct)ct.value=d.localidade||'';
+          }catch{}
+        }
+      };
+    }
+  }
+  function renderScales(c){const y=new Date().getFullYear(),m=new Date().getMonth();const activeSectors=state.sectors.filter(s=>s.active&&!s.deleted);const scaleSectors=isOperational()?activeSectors.filter(s=>s.id===motoristasSector()?.id):activeSectors;c.innerHTML=`<div class="toolbar no-print"><h3>Escala mensal</h3><label>Ano <input id="scaleYear" type="number" value="${y}" style="width:90px"></label>${isOperational()?`<span>Setor: ${esc(motoristasSector()?.name||'Motoristas')}</span>`:`<label>Setor <select id="scaleSector">${scaleSectors.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>`}<div class="scale-copy-actions"><button class="copy-month" id="copyScale">Copiar mês anterior</button><button class="undo-copy" id="undoCopyScale" type="button" hidden>Desfazer cópia</button></div><button class="secondary" id="exportScaleCsv">Exportar CSV</button><button class="secondary" id="printScale">Imprimir / PDF</button></div><div class="month-tabs no-print" id="monthTabs">${months.map((x,i)=>`<button data-month="${i}" class="${i===m?'active':''}">${x}</button>`).join('')}</div><div id="scaleContent"></div>`;let sy=y,sm=m;$('#scaleYear').onchange=e=>{sy=Number(e.target.value)||y;drawScale(sy,sm)};$('#scaleSector')?.addEventListener('change',()=>drawScale(sy,sm));$$('#monthTabs button').forEach(b=>b.onclick=()=>{$$('#monthTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');sm=Number(b.dataset.month);drawScale(sy,sm)});$('#copyScale').onclick=()=>copyScale(sy,sm);$('#undoCopyScale').onclick=()=>undoScaleCopy(sy,sm);$('#printScale').onclick=()=>window.print();$('#exportScaleCsv').onclick=()=>exportScaleCSV(sy,sm);drawScale(sy,sm)}
+  function exportScaleCSV(y,m){
+    const sector=isOperational()?motoristasSector()?.id:$('#scaleSector')?.value||state.sectors.find(s=>s.active&&!s.deleted)?.id;
+    if(!sector)return;
+    const count=daysInMonth(y,m),employees=state.employees.filter(e=>e.sectorId===sector&&e.status==='ativo'),sch=state.schedules[scheduleKey(y,m,sector)]||{cells:{}};
+    const headers=['Data','Dia da semana',...employees.flatMap(e=>[`${e.name} (Entrada)`,`${e.name} (Saída)`])];
+    const rows=[];
+    for(let d=1;d<=count;d++){
+      const date=new Date(y,m,d);
+      const row=[`${String(d).padStart(2,'0')}/${String(m+1).padStart(2,'0')}/${y}`,date.toLocaleDateString('pt-BR',{weekday:'long'})];
+      employees.forEach(e=>{const cell=sch.cells[`${e.id}-${d}`]||{};row.push(cell.entry??cell.value??'',cell.exit||'')});
+      rows.push(row);
+    }
+    exportCSV(`escala-${sectorName(sector)}-${y}-${String(m+1).padStart(2,'0')}.csv`,headers,rows);
+  }
+  function updateCellClass(td,cell){
+    if(!td)return;
+    td.classList.remove('normal','folga','compensacao','ferias','atestado','dispensa','feriado','falta');
+    td.classList.add(cellStatusClass(cell));
+  }
+  function drawScale(y,m){
+    const sector=isOperational()?motoristasSector()?.id:$('#scaleSector')?.value||state.sectors.find(s=>s.active&&!s.deleted)?.id;
+    if(isOperational()&&!sector){$('#scaleContent').innerHTML='<div class="alert day">O setor Motoristas não está cadastrado. Solicite ao administrador que o cadastre.</div>';return}
+    const count=daysInMonth(y,m);
+    const employees=state.employees.filter(e=>e.sectorId===sector&&e.status==='ativo');
+    const key=scheduleKey(y,m,sector||'');
+    $('#undoCopyScale').hidden=!scaleCopyUndo||scaleCopyUndo.key!==key;
+    const sch=state.schedules[key]||(state.schedules[key]={rows:{},cells:{}});
+    activeScaleSchedule=sch;
+    activeScaleKey=key;
+    scaleSelection=null;
+    const employeeWidth=e=>Math.min(180,Math.max(116,Math.max(e.name.length*5.2,(e.role||'').length*4.5)+42));
+    const legendHtml=`<div class="legend no-print"><span class="normal">Normal</span><span class="folga">Folga</span><span class="compensacao">Compensação</span><span class="ferias">Férias</span><span class="atestado">Atestado</span><span class="dispensa">Dispensa</span><span class="feriado">Feriado</span><span class="falta">Falta</span></div>`;
+    let html=`<div class="print-only"><img src="assets/LOGO CATERINGQUADRADA.png"><div class="print-heading"><strong>CATERING MCZ - RH CONTROL</strong><span>ESCALA MÊS DE ${months[m].toLocaleUpperCase('pt-BR')}</span></div><div class="print-sector">${y}<br>${esc(sectorName(sector))}</div></div><div class="toolbar"><b>${months[m]} ${y} — ${esc(sectorName(sector))}</b></div>${legendHtml}<div class="scale-wrap"><table class="scale-table"><thead><tr><th class="fixed c1">Data</th><th class="fixed c2">Dia da semana</th>${employees.map(e=>{const width=employeeWidth(e);return `<th class="employee-column" style="width:${width}px;min-width:${width}px">${esc(e.name)}<br><small>${esc(e.role||'')}</small><br><small>Entrada | Saída</small></th>`}).join('')}</tr></thead><tbody>`;
+    for(let d=1;d<=count;d++){
+      const date=new Date(y,m,d);
+      html+=`<tr><td class="fixed c1">${String(d).padStart(2,'0')}/${String(m+1).padStart(2,'0')}</td><td class="fixed c2">${date.toLocaleDateString('pt-BR',{weekday:'long'})}</td>`;
+      employees.forEach((e,column)=>{
+        const width=employeeWidth(e),cell=sch.cells[`${e.id}-${d}`]||{};
+        const entry=cell.entry??(cell.value||'');
+        const exit=cell.exit||'';
+        const statusCls=cellStatusClass(cell);
+        html+=`<td class="cell employee-cell ${statusCls}" data-employee="${e.id}" data-day="${d}" data-column="${column}" style="width:${width}px;min-width:${width}px"><div class="schedule-cell"><input type="text" aria-label="Entrada ou observação de ${esc(e.name)} — dia ${d}" placeholder="Entrada" data-part="entry" data-employee="${e.id}" data-day="${d}" value="${esc(entry)}"><input type="text" aria-label="Saída de ${esc(e.name)} — dia ${d}" placeholder="Saída" data-part="exit" data-employee="${e.id}" data-day="${d}" value="${esc(exit)}"><button type="button" class="fill-handle" title="Arraste para baixo para duplicar os horários" aria-label="Alça para duplicar horários para os dias seguintes" data-employee="${e.id}" data-day="${d}"></button></div></td>`;
+      });
+      html+='</tr>';
+    }
+    html+='</tbody></table></div><p class="no-print" style="font-size:12px;color:#667085">Preencha entrada e saída separadamente (ex.: digite 0800 para formatar 08:00). Textos como Folga, Férias ou Atestado colorem a célula automaticamente. Arraste a alça azul para copiar; selecione células e pressione Delete/Backspace para limpar.</p>';
+    $('#scaleContent').innerHTML=html;
+    $$('.scale-table input').forEach(input=>{
+      input.oninput=()=>{
+        clearScaleCopyUndo();
+        const masked=maskTimeOrText(input.value);
+        if(masked!==input.value)input.value=masked;
+        const dayKey=`${input.dataset.employee}-${input.dataset.day}`;
+        const cell=sch.cells[dayKey]||{};
+        const partner=$(`.scale-table input[data-employee="${input.dataset.employee}"][data-day="${input.dataset.day}"][data-part="${input.dataset.part==='entry'?'exit':'entry'}"]`);
+        if(input.dataset.part==='entry'&&!/\d/.test(input.value)){
+          cell.entry=input.value;
+          cell.exit=input.value;
+          if(partner)partner.value=input.value;
+        }else{
+          if(input.dataset.part==='entry'&&cell.entry===cell.exit&&!/\d/.test(cell.entry||'')){
+            cell.exit='';
+            if(partner)partner.value='';
+          }
+          cell[input.dataset.part]=input.value;
+        }
+        delete cell.value;
+        delete cell.status;
+        sch.cells[dayKey]=cell;
+        updateCellClass(input.closest('td.employee-cell'),cell);
+        queueScheduleSave(key);
+      };
+      input.onblur=()=>{
+        const formatted=formatTimeInput(input.value);
+        if(formatted!==input.value){
+          input.value=formatted;
+          const dayKey=`${input.dataset.employee}-${input.dataset.day}`;
+          const cell=sch.cells[dayKey]||{};
+          cell[input.dataset.part]=formatted;
+          sch.cells[dayKey]=cell;
+          queueScheduleSave(key);
+        }
+      };
+      input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();input.blur()}};
+    });
+    const table=$('.scale-table');
+    let rangeDrag=null;
+    const renderRangeSelection=()=>{
+      $$('.range-selected',table).forEach(cell=>cell.classList.remove('range-selected'));
+      if(!scaleSelection)return;
+      $$('.employee-cell',table).forEach(cell=>{
+        const day=Number(cell.dataset.day),column=Number(cell.dataset.column);
+        if(day>=scaleSelection.dayStart&&day<=scaleSelection.dayEnd&&column>=scaleSelection.columnStart&&column<=scaleSelection.columnEnd)cell.classList.add('range-selected');
+      });
+    };
+    const rangeMove=event=>{
+      if(!rangeDrag)return;
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('td.employee-cell');
+      if(!target||target.closest('.scale-table')!==table)return;
+      const day=Number(target.dataset.day),column=Number(target.dataset.column);
+      if(day===rangeDrag.startDay&&column===rangeDrag.startColumn)return;
+      rangeDrag.moved=true;
+      table.classList.add('is-range-selecting');
+      window.getSelection()?.removeAllRanges();
+      scaleSelection={dayStart:Math.min(rangeDrag.startDay,day),dayEnd:Math.max(rangeDrag.startDay,day),columnStart:Math.min(rangeDrag.startColumn,column),columnEnd:Math.max(rangeDrag.startColumn,column)};
+      renderRangeSelection();
+    };
+    const rangeEnd=()=>{
+      if(!rangeDrag)return;
+      document.removeEventListener('pointermove',rangeMove);
+      table.classList.remove('is-range-selecting');
+      if(!rangeDrag.moved)scaleSelection={dayStart:rangeDrag.startDay,dayEnd:rangeDrag.startDay,columnStart:rangeDrag.startColumn,columnEnd:rangeDrag.startColumn};
+      renderRangeSelection();
+      rangeDrag=null;
+    };
+    $$('.scale-table input').forEach(input=>input.onpointerdown=event=>{
+      if(event.button!==0)return;
+      const cell=input.closest('td.employee-cell');
+      rangeDrag={startDay:Number(cell.dataset.day),startColumn:Number(cell.dataset.column),moved:false};
+      scaleSelection={dayStart:rangeDrag.startDay,dayEnd:rangeDrag.startDay,columnStart:rangeDrag.startColumn,columnEnd:rangeDrag.startColumn};
+      renderRangeSelection();
+      document.addEventListener('pointermove',rangeMove);
+      document.addEventListener('pointerup',rangeEnd,{once:true});
+      document.addEventListener('pointercancel',rangeEnd,{once:true});
+    });
+    let fillDrag=null;
+    const clearFillTargets=()=>$$('.fill-target').forEach(cell=>cell.classList.remove('fill-target'));
+    const fillMove=event=>{
+      if(!fillDrag)return;
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('td.employee-cell');
+      clearFillTargets();
+      if(!target||target.dataset.employee!==fillDrag.employeeId)return;
+      const targetDay=Number(target.dataset.day);
+      if(targetDay<=fillDrag.sourceDay)return;
+      fillDrag.targetDay=targetDay;
+      for(let day=fillDrag.sourceDay+1;day<=targetDay;day++)$$(`td.employee-cell[data-employee="${fillDrag.employeeId}"][data-day="${day}"]`).forEach(cell=>cell.classList.add('fill-target'));
+    };
+    const fillEnd=()=>{
+      if(!fillDrag)return;
+      document.removeEventListener('pointermove',fillMove);
+      const {employeeId,sourceDay,targetDay,entry,exit}=fillDrag;
+      fillDrag=null;
+      clearFillTargets();
+      if(!targetDay||targetDay<=sourceDay)return;
+      clearScaleCopyUndo();
+      for(let day=sourceDay+1;day<=targetDay;day++){
+        const targetKey=`${employeeId}-${day}`,targetCell=sch.cells[targetKey]||{};
+        targetCell.entry=entry;
+        targetCell.exit=exit;
+        delete targetCell.value;
+        sch.cells[targetKey]=targetCell;
+        $$(`.scale-table input[data-employee="${employeeId}"][data-day="${day}"]`).forEach(input=>input.value=input.dataset.part==='entry'?entry:exit);
+        updateCellClass($(`td.employee-cell[data-employee="${employeeId}"][data-day="${day}"]`),targetCell);
+      }
+      queueScheduleSave(key);
+    };
+    $$('.fill-handle').forEach(handle=>handle.onpointerdown=event=>{
+      event.preventDefault();
+      const employeeId=handle.dataset.employee,sourceDay=Number(handle.dataset.day);
+      const sourceCell=sch.cells[`${employeeId}-${sourceDay}`]||{};
+      const inputs=$$(`.scale-table input[data-employee="${employeeId}"][data-day="${sourceDay}"]`);
+      fillDrag={employeeId,sourceDay,entry:sourceCell.entry??sourceCell.value??inputs.find(input=>input.dataset.part==='entry')?.value??'',exit:sourceCell.exit??inputs.find(input=>input.dataset.part==='exit')?.value??'',targetDay:null};
+      document.addEventListener('pointermove',fillMove);
+      document.addEventListener('pointerup',fillEnd,{once:true});
+      document.addEventListener('pointercancel',fillEnd,{once:true});
+    });
+  }
+  function copyScale(y,m){const py=m===0?y-1:y,pm=m===0?11:m-1,sector=isOperational()?motoristasSector()?.id:$('#scaleSector').value;if(!sector)return alert('O setor Motoristas não está cadastrado. Solicite ao administrador que o cadastre.');const source=scheduleKey(py,pm,sector),target=scheduleKey(y,m,sector),src=state.schedules[source];if(!src){alert('Não há escala no mês anterior.');return}const hadTarget=Object.prototype.hasOwnProperty.call(state.schedules,target);scaleCopyUndo={key:target,hadTarget,previous:hadTarget?JSON.parse(JSON.stringify(state.schedules[target])):null};state.schedules[target]=JSON.parse(JSON.stringify(src));alert('Escala copiada. As informações podem ser alteradas neste mês.');drawScale(y,m);queueScheduleSave(target)}
+  function undoScaleCopy(y,m){const sector=isOperational()?motoristasSector()?.id:$('#scaleSector').value;if(!sector)return;const key=scheduleKey(y,m,sector);if(!scaleCopyUndo||scaleCopyUndo.key!==key)return;const hadTarget=scaleCopyUndo.hadTarget;if(hadTarget)state.schedules[key]=scaleCopyUndo.previous;else delete state.schedules[key];scaleCopyUndo=null;drawScale(y,m);queueScheduleSave(key,!hadTarget)}
+  function renderCourses(c){
+    const operational=isOperational(),driverId=motoristasSector()?.id;
+    const baseRows=isOperational()?state.courses.filter(x=>state.employees.find(e=>e.id===x.employeeId)?.sectorId===driverId):state.courses;
+    c.innerHTML=`<div class="toolbar"><h3>Cursos dos colaboradores</h3><button class="primary" id="addCourse">Adicionar curso</button><input id="courseSearch" placeholder="Pesquisar curso ou colaborador"><button class="secondary" id="exportCoursesCsv">Exportar CSV</button></div><div class="panel"><table><thead><tr><th>Curso</th><th>Colaborador</th><th>Início</th><th>Validade</th><th>Ações</th></tr></thead><tbody id="courseRows"></tbody></table></div>`;
+    const draw=()=>{
+      const q=($('#courseSearch')?.value||'').toLowerCase();
+      const rows=baseRows.filter(x=>!q||x.name.toLowerCase().includes(q)||employeeName(x.employeeId).toLowerCase().includes(q));
+      $('#courseRows').innerHTML=rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(employeeName(x.employeeId))}</td><td>${esc(formatDateBR(x.start)||'—')}</td><td>${esc(formatDateBR(x.expiry)||'—')}</td><td class="actions"><button class="secondary" data-course-edit="${x.id}">Editar</button><button class="danger" data-course-delete="${x.id}">Excluir</button></td></tr>`).join('');
+      $$('[data-course-edit]',c).forEach(b=>b.onclick=()=>editCourse(b.dataset.courseEdit));
+      $$('[data-course-delete]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este curso?'))return;try{setSaveStatus('Salvando...');await api(`/api/courses/${encodeURIComponent(b.dataset.courseDelete)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+      return rows;
+    };
+    $('#addCourse').onclick=()=>editCourse(null);
+    $('#courseSearch').oninput=draw;
+    $('#exportCoursesCsv').onclick=()=>exportCSV(`cursos-${today()}.csv`,['Curso','Colaborador','Início','Validade'],draw().map(x=>[x.name,employeeName(x.employeeId),formatDateBR(x.start),formatDateBR(x.expiry)]));
+    draw();
+  }
+  function editCourse(id){
+    const x=id?state.courses.find(v=>v.id===id):{name:'',employeeId:state.employees[0]?.id||'',start:today(),expiry:''};
+    const operational=isOperational(),driverId=motoristasSector()?.id;
+    const employees=operational?state.employees.filter(e=>e.sectorId===driverId&&e.status==='ativo'):state.employees;
+    const empOpts=employees.map(e=>`<option value="${e.id}" ${x.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');
+    openModal(id?'Editar curso':'Novo curso',`<div class="modal-grid">${formField('Nome do curso','name',x.name)}${formField('Colaborador','employeeId',x.employeeId,'',empOpts)}${formField('Data de início','start',x.start,'date')}${formField('Validade','expiry',x.expiry,'date')}</div>`,async()=>{
+      const v=getFormValues($('#modal'));
+      if(!v.name.trim()||!v.employeeId||!v.start||!v.expiry){alert('Preencha o curso, colaborador, início e validade.');return false}
+      const obj={name:v.name.trim(),employeeId:v.employeeId,start:v.start,expiry:v.expiry};
+      setSaveStatus('Salvando...');
+      try{
+        if(id)await api(`/api/courses/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});
+        else await api('/api/courses',{method:'POST',body:JSON.stringify(obj)});
+        await refreshState();
+        setSaveStatus('Todas as alterações salvas');
+        render();
+      }catch(err){
+        setSaveStatus('Erro ao salvar');
+        alert(err.message);
+        return false;
+      }
+    });
+  }
+  function renderCredentials(c){
+    const operational=isOperational(),driverId=motoristasSector()?.id;
+    const baseRows=isOperational()?state.credentials.filter(x=>state.employees.find(e=>e.id===x.employeeId)?.sectorId===driverId):state.credentials;
+    c.innerHTML=`<div class="toolbar"><h3>Credenciais</h3><button class="primary" id="addCredential">Adicionar credencial</button><input id="credSearch" placeholder="Pesquisar colaborador"><select id="credTypeFilter"><option value="">Todos os tipos</option><option value="Temporária">Temporária</option><option value="Permanente">Permanente</option></select><button class="secondary" id="exportCredCsv">Exportar CSV</button></div><div class="panel"><table><thead><tr><th>Colaborador</th><th>Data</th><th>Tipo</th><th>Vencimento</th><th>Ações</th></tr></thead><tbody id="credRows"></tbody></table></div>`;
+    const draw=()=>{
+      const q=($('#credSearch')?.value||'').toLowerCase(),t=$('#credTypeFilter')?.value||'';
+      const rows=baseRows.filter(x=>(!t||x.type===t)&&(!q||employeeName(x.employeeId).toLowerCase().includes(q)));
+      $('#credRows').innerHTML=rows.map(x=>`<tr><td>${esc(employeeName(x.employeeId))}</td><td>${esc(formatDateBR(x.date)||'—')}</td><td>${esc(x.type)}</td><td>${esc(formatDateBR(x.expiry)||'—')}</td><td class="actions"><button class="secondary" data-credential-edit="${x.id}">Editar</button><button class="danger" data-credential-delete="${x.id}">Excluir</button></td></tr>`).join('');
+      $$('[data-credential-edit]',c).forEach(b=>b.onclick=()=>editCredential(b.dataset.credentialEdit));
+      $$('[data-credential-delete]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta credencial?'))return;try{setSaveStatus('Salvando...');await api(`/api/credentials/${encodeURIComponent(b.dataset.credentialDelete)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+      return rows;
+    };
+    $('#addCredential').onclick=()=>editCredential(null);
+    $('#credSearch').oninput=draw;
+    $('#credTypeFilter').onchange=draw;
+    $('#exportCredCsv').onclick=()=>exportCSV(`credenciais-${today()}.csv`,['Colaborador','Data','Tipo','Vencimento'],draw().map(x=>[employeeName(x.employeeId),formatDateBR(x.date),x.type,formatDateBR(x.expiry)]));
+    draw();
+  }
+  function editCredential(id){
+    const x=id?state.credentials.find(v=>v.id===id):{employeeId:state.employees[0]?.id||'',date:today(),type:'Temporária',expiry:''};
+    const operational=isOperational(),driverId=motoristasSector()?.id;
+    const employees=operational?state.employees.filter(e=>e.sectorId===driverId&&e.status==='ativo'):state.employees;
+    const empOpts=employees.map(e=>`<option value="${e.id}" ${x.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');
+    openModal(id?'Editar credencial':'Nova credencial',`<div class="modal-grid">${formField('Colaborador','employeeId',x.employeeId,'',empOpts)}${formField('Data','date',x.date,'date')}${formField('Tipo','type',x.type,'',`<option ${x.type==='Temporária'?'selected':''}>Temporária</option><option ${x.type==='Permanente'?'selected':''}>Permanente</option>`)}${formField('Vencimento','expiry',x.expiry,'date')}</div>`,async()=>{
+      const v=getFormValues($('#modal'));
+      if(!v.employeeId||!v.date){alert('Selecione o colaborador e informe a data.');return false}
+      if(v.type==='Temporária'&&!v.expiry){alert('Informe o vencimento da credencial temporária.');return false}
+      const obj={employeeId:v.employeeId,date:v.date,type:v.type,expiry:v.type==='Permanente'?'':v.expiry};
+      setSaveStatus('Salvando...');
+      try{
+        if(id)await api(`/api/credentials/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});
+        else await api('/api/credentials',{method:'POST',body:JSON.stringify(obj)});
+        await refreshState();
+        setSaveStatus('Todas as alterações salvas');
+        render();
+      }catch(err){
+        setSaveStatus('Erro ao salvar');
+        alert(err.message);
+        return false;
+      }
+    });
+    const typeEl=$('[name="type"]',$('#modal')),expEl=$('[name="expiry"]',$('#modal'));
+    const syncExpiry=()=>{const perm=typeEl.value==='Permanente';expEl.disabled=perm;expEl.closest('.field').style.display=perm?'none':'grid';if(perm)expEl.value=''};
+    typeEl.onchange=syncExpiry;
+    syncExpiry();
+  }
+  function timeDifference(actual,expected){
+    if(!actual||!expected)return 0;
+    const toMinutes=v=>{const p=v.split(':').map(Number);return p.length===2?p[0]*60+p[1]:0};
+    return Math.max(0,toMinutes(actual)-toMinutes(expected));
+  }
+  function timeMinutes(v){if(!v)return 0;const p=v.split(':').map(Number);return p.length===2?p[0]*60+p[1]:0}
+  function renderDelays(c){
+    c.innerHTML=`<div class="toolbar"><h3>Atrasos</h3><button class="primary" id="addDelay">Registrar horário</button><input id="delaySearch" placeholder="Pesquisar colaborador"><input id="delayMonth" type="month" title="Filtrar por mês"><button class="secondary" id="exportDelaysCsv">Exportar CSV</button></div><div class="panel"><table><thead><tr><th>Data</th><th>Colaborador</th><th>Entrada cadastrada</th><th>Entrada registrada</th><th>Atraso entrada</th><th>Saída cadastrada</th><th>Saída registrada</th><th>Saída antecipada</th><th>Hora extra</th><th>Adicional noturno</th><th>Ações</th></tr></thead><tbody id="delayRows"></tbody></table></div><p style="font-size:12px;color:#667085">Entrada: tolerância de 10 minutos. Saída antes do horário cadastrado é indicada como saída antecipada. Saída após o horário cadastrado gera automaticamente uma hora extra (incluindo virada noturna). Adicional noturno: calcula horas trabalhadas entre 22:00 e 05:00 com hora noturna reduzida de 52min30s (CLT).</p>`;
+    const draw=()=>{
+      const q=($('#delaySearch')?.value||'').toLowerCase(),ym=$('#delayMonth')?.value||'';
+      const rows=state.delays.filter(x=>(!ym||(x.date||'').startsWith(ym))&&(!q||employeeName(x.employeeId).toLowerCase().includes(q)));
+      $('#delayRows').innerHTML=rows.map(x=>`<tr><td>${esc(formatDateBR(x.date))}</td><td>${esc(employeeName(x.employeeId))}</td><td>${esc(x.expectedEntry||'—')}</td><td>${esc(x.actualEntry||'—')}</td><td>${x.entryLate||0} min</td><td>${esc(x.expectedExit||'—')}</td><td>${esc(x.actualExit||'—')}</td><td>${x.exitEarly||0} min</td><td>${x.overtimeMinutes||0} min</td><td title="${x.nightMinutes||0} min reais">${x.nightHours||0}h${x.nightMinutes>0?` <small>(${x.nightMinutes} min)</small>`:''}</td><td class="actions"><button class="secondary" data-delay-edit="${x.id}">Editar</button><button class="danger" data-delay-delete="${x.id}">Excluir</button></td></tr>`).join('');
+      $$('[data-delay-edit]',c).forEach(b=>b.onclick=()=>editDelay(b.dataset.delayEdit));
+      $$('[data-delay-delete]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este registro de atraso e a hora extra gerada automaticamente?'))return;try{setSaveStatus('Salvando...');await api(`/api/delays/${encodeURIComponent(b.dataset.delayDelete)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+      return rows;
+    };
+    $('#addDelay').onclick=()=>editDelay(null);
+    $('#delaySearch').oninput=draw;
+    $('#delayMonth').onchange=draw;
+    $('#exportDelaysCsv').onclick=()=>exportCSV(`atrasos-${today()}.csv`,['Data','Colaborador','Entrada Cadastrada','Entrada Registrada','Atraso (min)','Saída Cadastrada','Saída Registrada','Saída Antecipada (min)','Hora Extra (min)','Adicional Noturno (min)','Horas Noturnas (52m30s)'],draw().map(x=>[formatDateBR(x.date),employeeName(x.employeeId),x.expectedEntry,x.actualEntry,x.entryLate||0,x.expectedExit,x.actualExit,x.exitEarly||0,x.overtimeMinutes||0,x.nightMinutes||0,x.nightHours||0]));
+    draw();
+  }
+  function editDelay(id){
+    const x=id?state.delays.find(v=>v.id===id):{employeeId:state.employees[0]?.id||'',date:today(),actualEntry:'',actualExit:''};
+    const empOpts=state.employees.map(e=>`<option value="${e.id}" ${x.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');
+    openModal(id?'Editar atraso':'Registrar horário',`<div class="modal-grid">${formField('Colaborador','employeeId',x.employeeId,'',empOpts)}${formField('Data','date',x.date,'date')}${formField('Horário de entrada registrado','actualEntry',x.actualEntry||'','time')}${formField('Horário de saída registrado','actualExit',x.actualExit||'','time')}</div>`,async()=>{
+      const v=getFormValues($('#modal'));
+      const employee=state.employees.find(e=>e.id===v.employeeId);
+      if(!employee||!v.date){alert('Selecione o colaborador e informe a data.');return false}
+      const obj={employeeId:v.employeeId,date:v.date,actualEntry:v.actualEntry,actualExit:v.actualExit};
+      setSaveStatus('Salvando...');
+      try{
+        if(id)await api(`/api/delays/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});
+        else await api('/api/delays',{method:'POST',body:JSON.stringify(obj)});
+        await refreshState();
+        setSaveStatus('Todas as alterações salvas');
+        render();
+      }catch(err){
+        setSaveStatus('Erro ao salvar');
+        alert(err.message);
+        return false;
+      }
+    });
+  }
+  function renderLeave(c){
+    c.innerHTML=`<div class="toolbar"><h3>Férias e afastamentos</h3><button class="primary" id="addLeave">Novo período</button><input id="leaveSearch" placeholder="Pesquisar colaborador"><select id="leaveTypeFilter"><option value="">Todos os tipos</option><option value="Férias">Férias</option><option value="Atestado">Atestado</option></select><button class="secondary" id="exportLeavesCsv">Exportar CSV</button></div><div class="panel"><table><thead><tr><th>Tipo</th><th>Colaborador</th><th>Setor</th><th>Início</th><th>Término</th><th>Duração</th><th>Retorno</th><th>Ações</th></tr></thead><tbody id="leaveRows"></tbody></table></div><div class="toolbar"><h3>Avisos prévios</h3><button class="primary" id="addNotice">Cadastrar aviso prévio</button></div><div class="panel"><table><thead><tr><th>Colaborador</th><th>Setor</th><th>Tipo</th><th>Início</th><th>Término</th><th>Período</th><th>Ações</th></tr></thead><tbody>${state.notices.map(x=>`<tr><td>${esc(employeeName(x.employeeId))}</td><td>${esc(sectorName(x.sectorId))}</td><td>${esc(x.type)}</td><td>${esc(formatDateBR(x.start))}</td><td>${esc(formatDateBR(x.end))}</td><td>${diffDays(x.start,x.end)} dias</td><td class="actions"><button class="secondary" data-notice-edit="${x.id}">Editar</button><button class="danger" data-notice-delete="${x.id}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`;
+    const draw=()=>{
+      const q=($('#leaveSearch')?.value||'').toLowerCase(),tp=$('#leaveTypeFilter')?.value||'';
+      const rows=state.leaves.filter(l=>{
+        const normType=l.type==='Dispensa médica'?'Atestado':l.type;
+        return (!tp||normType===tp)&&(!q||employeeName(l.employeeId).toLowerCase().includes(q));
+      });
+      $('#leaveRows').innerHTML=rows.map(l=>`<tr><td>${esc(l.type==='Dispensa médica'?'Atestado':l.type)}</td><td>${esc(employeeName(l.employeeId))}</td><td>${esc(sectorName(l.sectorId))}</td><td>${esc(formatDateBR(l.start))}</td><td>${esc(formatDateBR(l.end))}</td><td>${diffDays(l.start,l.end)} dias</td><td>${esc(formatDateBR(l.returnDate)||'—')}</td><td class="actions"><button class="secondary" data-edit="${l.id}">Editar</button><button class="danger" data-del="${l.id}">Excluir</button></td></tr>`).join('');
+      $$('[data-edit]',c).forEach(b=>b.onclick=()=>editLeave(b.dataset.edit));
+      $$('[data-del]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este período?'))return;try{setSaveStatus('Salvando...');await api(`/api/leaves/${encodeURIComponent(b.dataset.del)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+      return rows;
+    };
+    $('#addLeave').onclick=()=>editLeave(null);
+    $('#addNotice').onclick=()=>editNotice(null);
+    $('#leaveSearch').oninput=draw;
+    $('#leaveTypeFilter').onchange=draw;
+    $('#exportLeavesCsv').onclick=()=>exportCSV(`ferias-afastamentos-${today()}.csv`,['Tipo','Colaborador','Setor','Início','Término','Duração (dias)','Retorno'],draw().map(l=>[l.type,employeeName(l.employeeId),sectorName(l.sectorId),formatDateBR(l.start),formatDateBR(l.end),diffDays(l.start,l.end),formatDateBR(l.returnDate)]));
+    $$('[data-notice-edit]',c).forEach(b=>b.onclick=()=>editNotice(b.dataset.noticeEdit));
+    $$('[data-notice-delete]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este aviso prévio?'))return;try{setSaveStatus('Salvando...');await api(`/api/notices/${encodeURIComponent(b.dataset.noticeDelete)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+    draw();
+  }
+  function editLeave(id){
+    const l=id?state.leaves.find(x=>x.id===id):{type:'Férias',employeeId:state.employees[0]?.id||'',sectorId:'',start:today(),end:today(),returnDate:addDays(today(),1),notes:''};
+    if(l.employeeId&&!l.sectorId){l.sectorId=state.employees.find(e=>e.id===l.employeeId)?.sectorId||''}
+    const empOpts=state.employees.map(e=>`<option value="${e.id}" ${l.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');
+    openModal(id?'Editar período':'Novo período',`<div class="modal-grid">${formField('Tipo','type',l.type==='Dispensa médica'?'Atestado':l.type,'',`<option ${l.type==='Férias'?'selected':''}>Férias</option><option ${l.type==='Atestado'||l.type==='Dispensa médica'?'selected':''}>Atestado</option>`)}${formField('Colaborador','employeeId',l.employeeId,'',empOpts)}${formField('Data de início','start',l.start,'date')}${formField('Data de término','end',l.end,'date')}${formField('Retorno previsto','returnDate',l.returnDate,'date')}<div class="field"><label>Observações administrativas</label><textarea name="notes">${esc(l.notes||'')}</textarea></div></div>`,async()=>{const v=getFormValues($('#modal'));if(!v.employeeId||!v.start||!v.end||v.end<v.start){alert('Selecione um colaborador e um período válido.');return false}const obj={type:v.type,employeeId:v.employeeId,start:v.start,end:v.end,returnDate:v.returnDate,notes:v.notes};setSaveStatus('Salvando...');try{if(id)await api(`/api/leaves/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});else await api('/api/leaves',{method:'POST',body:JSON.stringify(obj)});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message);return false}});
+    const endEl=$('[name="end"]',$('#modal')),retEl=$('[name="returnDate"]',$('#modal'));
+    if(endEl&&retEl){endEl.onchange=()=>{if(endEl.value)retEl.value=addDays(endEl.value,1)}}
+  }
+  function editNotice(id){const notice=id?state.notices.find(x=>x.id===id):{employeeId:state.employees[0]?.id||'',sectorId:'',type:'Aviso prévio trabalhado',start:today(),end:today(),notes:''};if(notice.employeeId&&!notice.sectorId)notice.sectorId=state.employees.find(e=>e.id===notice.employeeId)?.sectorId||'';const empOpts=state.employees.map(e=>`<option value="${e.id}" ${notice.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');const types=['Aviso prévio trabalhado','Aviso prévio indenizado','Aviso prévio cumprido em casa'];openModal(id?'Editar aviso prévio':'Cadastrar aviso prévio',`<div class="modal-grid">${formField('Colaborador','employeeId',notice.employeeId,'',empOpts)}${formField('Tipo de aviso','type',notice.type,'',types.map(type=>`<option ${notice.type===type?'selected':''}>${type}</option>`).join(''))}${formField('Data de início','start',notice.start,'date')}${formField('Data de término','end',notice.end,'date')}<div class="field"><label>Observações</label><textarea name="notes">${esc(notice.notes||'')}</textarea></div></div>`,async()=>{const v=getFormValues($('#modal'));if(!v.employeeId||!v.start||!v.end||v.end<v.start){alert('Selecione um colaborador e um período válido.');return false}const obj={employeeId:v.employeeId,type:v.type,start:v.start,end:v.end,notes:v.notes};setSaveStatus('Salvando...');try{if(id)await api(`/api/notices/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});else await api('/api/notices',{method:'POST',body:JSON.stringify(obj)});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message);return false}})}
+  function renderCompensations(c){
+    c.innerHTML=`<div class="toolbar"><h3>Compensações</h3><button class="primary" id="addComp">Nova compensação</button><input id="compSearch" placeholder="Pesquisar colaborador ou feriado"><select id="compStatusFilter"><option value="">Todas situações</option><option value="pendente">Pendente</option><option value="programada">Programada</option><option value="compensada">Compensada</option></select><button class="secondary" id="exportCompCsv">Exportar CSV</button></div><div class="panel"><table><thead><tr><th>Colaborador</th><th>Setor</th><th>Feriado</th><th>Trabalhou em</th><th>Horas</th><th>Folga</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="compRows"></tbody></table></div>`;
+    const draw=()=>{
+      const q=($('#compSearch')?.value||'').toLowerCase(),st=$('#compStatusFilter')?.value||'';
+      const rows=state.compensations.filter(x=>(!st||x.status===st)&&(!q||employeeName(x.employeeId).toLowerCase().includes(q)||(x.holiday||'').toLowerCase().includes(q)));
+      $('#compRows').innerHTML=rows.map(x=>`<tr><td>${esc(employeeName(x.employeeId))}</td><td>${esc(sectorName(x.sectorId))}</td><td>${esc(x.holiday||'—')}</td><td>${esc(formatDateBR(x.workDate)||'—')}</td><td>${esc(x.hours||'0')}h</td><td>${esc(formatDateBR(x.leaveDate)||'—')}</td><td>${esc(x.status)}</td><td class="actions"><button class="secondary" data-edit="${x.id}">Editar</button><button class="danger" data-delete="${x.id}">Excluir</button></td></tr>`).join('');
+      $$('[data-edit]',c).forEach(b=>b.onclick=()=>editComp(b.dataset.edit));
+      $$('[data-delete]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta compensação?'))return;try{setSaveStatus('Salvando...');await api(`/api/compensations/${encodeURIComponent(b.dataset.delete)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+      return rows;
+    };
+    $('#addComp').onclick=()=>editComp(null);
+    $('#compSearch').oninput=draw;
+    $('#compStatusFilter').onchange=draw;
+    $('#exportCompCsv').onclick=()=>exportCSV(`compensacoes-${today()}.csv`,['Colaborador','Setor','Feriado','Trabalhou em','Horas','Folga','Situação'],draw().map(x=>[employeeName(x.employeeId),sectorName(x.sectorId),x.holiday,formatDateBR(x.workDate),x.hours||0,formatDateBR(x.leaveDate),x.status]));
+    draw();
+  }
+  function editComp(id){const x=id?state.compensations.find(v=>v.id===id):{employeeId:state.employees[0]?.id||'',sectorId:'',holiday:'',workDate:'',hours:'',leaveDate:'',status:'pendente',notes:''};if(x.employeeId&&!x.sectorId)x.sectorId=state.employees.find(e=>e.id===x.employeeId)?.sectorId||'';const empOpts=state.employees.map(e=>`<option value="${e.id}" ${x.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');openModal(id?'Editar compensação':'Nova compensação',`<div class="modal-grid">${formField('Colaborador','employeeId',x.employeeId,'',empOpts)}${formField('Feriado de origem','holiday',x.holiday)}${formField('Data trabalhada','workDate',x.workDate,'date')}${formField('Quantidade de horas','hours',x.hours,'number','','step="0.01" min="0"')}${formField('Folga compensatória','leaveDate',x.leaveDate,'date')}${formField('Situação','status',x.status,'',`<option value="pendente" ${x.status==='pendente'?'selected':''}>Pendente</option><option value="programada" ${x.status==='programada'?'selected':''}>Programada</option><option value="compensada" ${x.status==='compensada'?'selected':''}>Compensada</option>`)}<div class="field"><label>Observações</label><textarea name="notes">${esc(x.notes||'')}</textarea></div></div>`,async()=>{const v=getFormValues($('#modal'));const obj={employeeId:v.employeeId,holiday:v.holiday,workDate:v.workDate,hours:v.hours,leaveDate:v.leaveDate,status:v.status,notes:v.notes};setSaveStatus('Salvando...');try{if(id)await api(`/api/compensations/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});else await api('/api/compensations',{method:'POST',body:JSON.stringify(obj)});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message);return false}})}
+  function renderOvertime(c){
+    const sectorOpts=state.sectors.filter(s=>!s.deleted).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    c.innerHTML=`<div class="toolbar"><h3>Horas extras</h3><button class="primary" id="addOvertime">Registrar horas extras</button><input id="otSearch" placeholder="Pesquisar colaborador"><select id="otSectorFilter"><option value="">Todos os setores</option>${sectorOpts}</select><select id="otStatusFilter"><option value="">Todas situações</option><option value="pendente">Pendente</option><option value="conferida">Conferida</option><option value="aprovada">Aprovada</option><option value="arquivada">Arquivada</option></select><input id="otMonthFilter" type="month"><button class="secondary" id="exportOtCsv">Exportar CSV</button></div><div class="panel"><table><thead><tr><th>Colaborador</th><th>Setor</th><th>Data</th><th>Prevista</th><th>Efetiva</th><th>Total</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="otRows"></tbody></table></div>`;
+    const draw=()=>{
+      const q=($('#otSearch')?.value||'').toLowerCase(),sec=$('#otSectorFilter')?.value||'',st=$('#otStatusFilter')?.value||'',ym=$('#otMonthFilter')?.value||'';
+      const rows=state.overtime.filter(x=>(!sec||x.sectorId===sec)&&(!st||x.status===st)&&(!ym||(x.date||'').startsWith(ym))&&(!q||(x.employeeName||employeeName(x.employeeId)).toLowerCase().includes(q)));
+      $('#otRows').innerHTML=rows.map(x=>`<tr><td>${esc(x.employeeName||employeeName(x.employeeId))}</td><td>${esc(sectorName(x.sectorId))}</td><td>${esc(formatDateBR(x.date))}</td><td>${esc(x.expected||'—')}</td><td>${esc(x.actual||'—')}</td><td>${esc(Number(x.manualHours)||0)}h</td><td>${esc(x.status)}</td><td class="actions"><button class="secondary" data-edit="${x.id}">Editar</button><button class="danger" data-delete="${x.id}">Excluir</button></td></tr>`).join('');
+      $$('[data-edit]',c).forEach(b=>b.onclick=()=>editOvertime(b.dataset.edit));
+      $$('[data-delete]',c).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este lançamento de horas extras?'))return;try{setSaveStatus('Salvando...');await api(`/api/overtime/${encodeURIComponent(b.dataset.delete)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});
+      return rows;
+    };
+    $('#addOvertime').onclick=()=>editOvertime(null);
+    $('#otSearch').oninput=draw;
+    $('#otSectorFilter').onchange=draw;
+    $('#otStatusFilter').onchange=draw;
+    $('#otMonthFilter').onchange=draw;
+    $('#exportOtCsv').onclick=()=>exportCSV(`horas-extras-${today()}.csv`,['Colaborador','Setor','Data','Prevista','Efetiva','Total (h)','Situação','Motivo'],draw().map(x=>[x.employeeName||employeeName(x.employeeId),sectorName(x.sectorId),formatDateBR(x.date),x.expected,x.actual,Number(x.manualHours)||0,x.status,x.reason]));
+    draw();
+  }
+  function editOvertime(id){const x=id?state.overtime.find(v=>v.id===id):{employeeId:state.employees[0]?.id||'',sectorId:'',date:today(),expected:'16:00',actual:'18:30',manualHours:'',reason:'',notes:'',status:'pendente'};if(x.employeeId&&!x.sectorId)x.sectorId=state.employees.find(e=>e.id===x.employeeId)?.sectorId||'';const empOpts=state.employees.map(e=>`<option value="${e.id}" ${x.employeeId===e.id?'selected':''}>${esc(e.name)}</option>`).join('');openModal(id?'Editar horas extras':'Registrar horas extras',`<div class="modal-grid">${formField('Colaborador','employeeId',x.employeeId,'',empOpts)}${formField('Data','date',x.date,'date')}${formField('Saída prevista','expected',x.expected,'time')}${formField('Saída efetiva','actual',x.actual,'time')}${formField('Lançamento manual (horas)','manualHours',x.manualHours,'number','','step="0.01" min="0"')}${formField('Motivo','reason',x.reason)}${formField('Situação','status',x.status,'',`<option value="pendente" ${x.status==='pendente'?'selected':''}>Pendente</option><option value="conferida" ${x.status==='conferida'?'selected':''}>Conferida</option><option value="aprovada" ${x.status==='aprovada'?'selected':''}>Aprovada</option><option value="arquivada" ${x.status==='arquivada'?'selected':''}>Arquivada</option>`)}<div class="field"><label>Observações</label><textarea name="notes">${esc(x.notes||'')}</textarea></div></div>`,async()=>{const v=getFormValues($('#modal'));const obj={employeeId:v.employeeId,date:v.date,expected:v.expected,actual:v.actual,manualHours:v.manualHours,reason:v.reason,notes:v.notes,status:v.status};setSaveStatus('Salvando...');try{if(id)await api(`/api/overtime/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});else await api('/api/overtime',{method:'POST',body:JSON.stringify(obj)});await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message);return false}})}
+  function calcHours(expected,actual){if(!expected||!actual)return 0;let a=actual.split(':').map(Number),b=expected.split(':').map(Number);let am=a[0]*60+a[1],bm=b[0]*60+b[1];if(am<bm)am+=1440;const mins=am-bm;return Math.round(mins/6)/10}
+  function renderReminders(c){c.innerHTML=`<div class="toolbar"><h3>Lembretes</h3><button class="primary" id="addReminder">Novo lembrete</button></div><div class="grid2"><div class="panel"><div class="panel-head">Últimos lançamentos</div><div class="panel-body"><div id="latestEntries" class="reminder-scroll"></div></div></div><div class="panel"><div class="panel-head">Lembretes e alertas</div><div class="panel-body"><div id="reminderList" class="reminder-scroll"></div></div></div></div>`;$('#addReminder').onclick=()=>editReminder(null);renderAllReminders()}
+  function renderAllReminders(){const el=$('#reminderList');if(!el)return;const t=today(),limit=addDays(t,60),auto=[];state.leaves.forEach(l=>{auto.push({date:l.start,text:`Início de ${l.type}: ${employeeName(l.employeeId)}`,type:'automatic'});auto.push({date:l.end,text:`Término de ${l.type}: ${employeeName(l.employeeId)}`,type:'automatic'});if(l.returnDate)auto.push({date:l.returnDate,text:`Retorno previsto: ${employeeName(l.employeeId)}`,type:'automatic'})});state.overtime.filter(x=>x.status==='pendente').forEach(x=>auto.push({date:x.date,text:`Hora extra pendente: ${employeeName(x.employeeId)}`,type:'automatic'}));state.compensations.filter(x=>x.status==='pendente'||x.status==='programada').forEach(x=>auto.push({date:x.leaveDate||x.workDate,text:`Compensação pendente: ${employeeName(x.employeeId)}`,type:'automatic'}));state.employees.forEach(e=>{if(e.periodicDate){const expiry=addDays(e.periodicDate,365);if(expiry<=limit)auto.push({date:expiry,text:expiry<t?`Periódico vencido: ${e.name}`:`Periódico vence em 2 meses: ${e.name}`,type:'automatic'})}if(e.cnhExpiry&&e.cnhExpiry<=limit)auto.push({date:e.cnhExpiry,text:e.cnhExpiry<t?`CNH vencida: ${e.name}`:`CNH vence em 2 meses: ${e.name}`,type:'automatic'})});state.courses.forEach(x=>{if(x.expiry&&x.expiry<=limit)auto.push({date:x.expiry,text:x.expiry<t?`Curso vencido: ${x.name} — ${employeeName(x.employeeId)}`:`Curso vence em 2 meses: ${x.name} — ${employeeName(x.employeeId)}`,type:'automatic'})});state.credentials.forEach(x=>{if(x.type==='Temporária'&&x.expiry&&x.expiry<=limit)auto.push({date:x.expiry,text:x.expiry<t?`Credencial vencida: ${employeeName(x.employeeId)}`:`Credencial vence em 2 meses: ${employeeName(x.employeeId)}`,type:'automatic'})  });const all=[...auto,...state.reminders.map(r=>({...r,type:'manual'}))].sort((a,b)=>(a.date||'').localeCompare(b.date||''));el.innerHTML=all.map(r=>`<div class="alert ${r.done?'done':r.date<t?'day':r.date===t?'day':'future'}">${esc(formatDateBR(r.date)||'Sem data')} — ${esc(r.text||r.title||'Lembrete')}${r.manual?`<span style="float:right;display:inline-flex;gap:4px"><button class="secondary" data-edit="${r.id}">Editar</button><button class="danger" data-del-rem="${r.id}">Excluir</button></span>`:''}</div>`).join('')||'<div class="alert done">Nenhum lembrete cadastrado.</div>';$$('[data-edit]',el).forEach(b=>b.onclick=()=>editReminder(b.dataset.edit));$$('[data-del-rem]',el).forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este lembrete?'))return;try{setSaveStatus('Salvando...');await api(`/api/reminders/${encodeURIComponent(b.dataset.delRem)}`,{method:'DELETE'});await refreshState();setSaveStatus('Todas as alterações salvas');renderAllReminders()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}});renderRecentEntries()}
+  function renderRecentEntries(){const el=$('#latestEntries');if(!el)return;const recent=[...state.employees.map(x=>({date:x.updatedAt||x.createdAt||x.admission||'',text:`Colaborador: ${x.name}`})),...state.leaves.map(x=>({date:x.updatedAt||x.createdAt||x.start,text:`${x.type}: ${employeeName(x.employeeId)}`})),...state.notices.map(x=>({date:x.updatedAt||x.createdAt||x.start,text:`${x.type}: ${employeeName(x.employeeId)}`})),...state.compensations.map(x=>({date:x.updatedAt||x.createdAt||x.workDate,text:`Compensação: ${employeeName(x.employeeId)}`})),...state.overtime.map(x=>({date:x.updatedAt||x.createdAt||x.date,text:`Hora extra: ${employeeName(x.employeeId)}`})),...state.reminders.map(x=>({date:x.updatedAt||x.createdAt||x.date,text:`Lembrete: ${x.title||x.text}`}))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));el.innerHTML=recent.map(x=>`<div class="alert future">${esc(x.date?new Date(x.date).toLocaleString('pt-BR'):'Data não registrada')} — ${esc(x.text)}</div>`).join('')||'<div class="alert done">Nenhum lançamento recente.</div>'}
+  function editReminder(id){const r=id?state.reminders.find(x=>x.id===id):{title:'',date:today(),done:false,notes:''};openModal(id?'Editar lembrete':'Novo lembrete',`<div class="modal-grid">${formField('Título','title',r.title)}${formField('Data','date',r.date,'date')}${formField('Situação','done',r.done?'Concluído':'Pendente','',`<option value="Pendente" ${!r.done?'selected':''}>Pendente</option><option value="Concluído" ${r.done?'selected':''}>Concluído</option>`)}<div class="field"><label>Observações</label><textarea name="notes">${esc(r.notes||'')}</textarea></div></div>`,async()=>{const v=getFormValues($('#modal'));if(!v.title.trim()){alert('Informe o título.');return false}const obj={title:v.title.trim(),date:v.date,done:v.done==='Concluído',notes:v.notes};setSaveStatus('Salvando...');try{if(id)await api(`/api/reminders/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(obj)});else await api('/api/reminders',{method:'POST',body:JSON.stringify(obj)});await refreshState();setSaveStatus('Todas as alterações salvas');renderAllReminders()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message);return false}})}
+  async function renderSettings(c){
+    const isTurso=state.settings.storageMode==='turso';
+    const dbTitle=isTurso?'Banco de dados na nuvem (Turso / libSQL)':'Banco de dados do servidor (SQLite)';
+    const dbDesc=isTurso?'Os dados são armazenados de forma persistente e criptografada na nuvem (<b>Turso</b>), garantindo acesso compartilhado de qualquer lugar. Recomenda-se exportar periodicamente um backup JSON abaixo.':'Os dados são armazenados de forma centralizada no servidor local em <b>SQLite</b> (<code>data/mcz-rh.db</code>) com backup automático diário em <code>data/backups/</code> (últimos 30 dias).';
+    c.innerHTML=`<div class="grid2"><div class="panel"><div class="panel-head">Meu acesso (Administrador)</div><div class="panel-body"><div class="modal-grid">${formField('Usuário','newUser',currentUser?.username||state.settings.username)}${formField('Nova senha','newPass','','password')}</div><button class="primary" id="saveAccess">Alterar minhas credenciais</button></div></div><div class="panel"><div class="panel-head">Backup e recuperação</div><div class="panel-body"><p>Último backup manual: ${esc(state.settings.lastBackup||'Nenhum backup registrado')}</p><button class="primary" id="exportBackup">Exportar JSON</button> <button class="secondary" id="importBtn">Importar JSON</button><input type="file" id="backupFile" accept=".json,application/json" style="display:none"></div></div></div>
+    <div class="panel"><div class="panel-head">Gestão de usuários (Admin e Operacional)</div><div class="panel-body"><div class="toolbar"><button class="primary" id="addUserBtn">Novo usuário</button></div><table><thead><tr><th>Usuário</th><th>Perfil</th><th>Ações</th></tr></thead><tbody id="usersRows"><tr><td colspan="3">Carregando...</td></tr></tbody></table></div></div>
+    <div class="panel"><div class="panel-head">${dbTitle}</div><div class="panel-body"><p>${dbDesc}</p><p>Estado atual: <b id="settingsSave">Todas as alterações salvas</b></p></div></div>
+    <div class="panel"><div class="panel-head">Log de auditoria (últimas 200 ações)</div><div class="panel-body"><div style="max-height:280px;overflow:auto"><table><thead><tr><th>Data/Hora</th><th>Usuário</th><th>Ação</th><th>Módulo</th><th>Detalhes</th></tr></thead><tbody id="auditRows"><tr><td colspan="5">Carregando...</td></tr></tbody></table></div></div></div>`;
+    $('#saveAccess').onclick=async()=>{const u=$('[name=newUser]').value.trim(),p=$('[name=newPass]').value;if(!u)return alert('Informe o usuário.');try{setSaveStatus('Salvando...');await api('/api/auth/credentials',{method:'PUT',body:JSON.stringify({username:u,password:p})});if(currentUser)currentUser.username=u;await refreshState();setSaveStatus('Todas as alterações salvas');$('[name=newPass]').value='';alert('Credenciais atualizadas.')}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}};
+    $('#exportBackup').onclick=exportBackup;$('#importBtn').onclick=()=>$('#backupFile').click();$('#backupFile').onchange=e=>importBackup(e.target.files[0]);
+    const loadUsers=async()=>{
+      try{
+        const users=await api('/api/users');
+        $('#usersRows').innerHTML=users.map(u=>`<tr><td>${esc(u.username)}</td><td>${u.role==='admin'?'Administrador':'Operacional (Motoristas)'}</td><td class="actions"><button class="secondary" data-u-edit="${u.id}">Editar / Senha</button><button class="danger" data-u-del="${u.id}">Excluir</button></td></tr>`).join('');
+        $('#addUserBtn').onclick=()=>editUser(null,users,loadUsers);
+        $$('[data-u-edit]').forEach(b=>b.onclick=()=>editUser(users.find(x=>x.id===b.dataset.uEdit),users,loadUsers));
+        $$('[data-u-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir este usuário?'))return;try{await api(`/api/users/${encodeURIComponent(b.dataset.uDel)}`,{method:'DELETE'});await loadUsers();await loadAudit()}catch(err){alert(err.message)}});
+      }catch(err){$('#usersRows').innerHTML=`<tr><td colspan="3">${esc(err.message)}</td></tr>`}
+    };
+    const loadAudit=async()=>{
+      try{
+        const logs=await api('/api/audit');
+        $('#auditRows').innerHTML=logs.length?logs.map(l=>`<tr><td>${esc(new Date(l.created_at).toLocaleString('pt-BR'))}</td><td>${esc(l.username)}</td><td>${esc(l.action)}</td><td>${esc(l.entity)}</td><td>${esc(l.summary)}</td></tr>`).join(''):'<tr><td colspan="5">Nenhum registro ainda.</td></tr>';
+      }catch(err){$('#auditRows').innerHTML=`<tr><td colspan="5">${esc(err.message)}</td></tr>`}
+    };
+    loadUsers();
+    loadAudit();
+  }
+  function editUser(u,users,onDone){
+    const isEdit=Boolean(u);
+    const cur=u||{username:'',role:'operational'};
+    openModal(isEdit?'Editar usuário':'Novo usuário',`<div class="modal-grid">${formField('Usuário','username',cur.username)}${formField(isEdit?'Nova senha (opcional)':'Senha','password','','password')}${formField('Perfil','role',cur.role,'',`<option value="admin" ${cur.role==='admin'?'selected':''}>Administrador</option><option value="operational" ${cur.role==='operational'?'selected':''}>Operacional (Motoristas)</option>`)}</div>`,async()=>{
+      const v=getFormValues($('#modal'));
+      if(!v.username.trim()){alert('Informe o usuário.');return false}
+      if(!isEdit&&!v.password){alert('Informe a senha.');return false}
+      try{
+        if(isEdit)await api(`/api/users/${encodeURIComponent(u.id)}`,{method:'PUT',body:JSON.stringify({username:v.username.trim(),password:v.password,role:v.role})});
+        else await api('/api/users',{method:'POST',body:JSON.stringify({username:v.username.trim(),password:v.password,role:v.role})});
+        if(onDone)await onDone();
+      }catch(err){alert(err.message);return false}
+    });
+  }
+  async function exportBackup(){try{setSaveStatus('Salvando...');const data=await api('/api/backup/export');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`MCZ-RH-Backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);await refreshState();setSaveStatus('Todas as alterações salvas');render()}catch(err){setSaveStatus('Erro ao salvar');alert(err.message)}}
+  function importBackup(file){if(!file)return;const reader=new FileReader();reader.onload=async()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.sectors))throw new Error('Formato inválido');if(!confirm('Importar este backup substituirá todos os dados atuais no servidor. Deseja continuar?'))return;setSaveStatus('Salvando...');await api('/api/backup/import',{method:'POST',body:JSON.stringify(data)});await refreshState();setSaveStatus('Todas as alterações salvas');render();alert('Backup restaurado com sucesso.')}catch(e){setSaveStatus('Erro ao salvar');alert(e.message||'Arquivo de backup inválido.')}};reader.readAsText(file)}
+  </script>
+</body>
+</html>
