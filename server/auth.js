@@ -117,3 +117,94 @@ export function requireAdmin(req, res, next) {
   }
   next();
 }
+<<<<<<< HEAD
+
+/**
+ * Defesa em profundidade contra CSRF em requisições mutantes de navegadores.
+ */
+export function csrfOriginGuard(req, res, next) {
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    return next();
+  }
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  if (!host) return next();
+
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (originHost !== host) {
+        return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+      }
+      return next();
+    } catch {
+      return res.status(403).json({ error: 'Origem da requisição inválida.' });
+    }
+  }
+
+  if (referer) {
+    try {
+      const refererHost = new URL(referer).host.toLowerCase();
+      if (refererHost !== host) {
+        return res.status(403).json({ error: 'Origem da requisição não autorizada.' });
+      }
+      return next();
+    } catch {
+      return res.status(403).json({ error: 'Referência da requisição inválida.' });
+    }
+  }
+
+  return next();
+}
+
+/**
+ * Rate limiter em memória com limpeza automática de janelas expiradas.
+ */
+export function createLoginRateLimiter({ maxAttempts = 10, windowMs = 15 * 60 * 1000 } = {}) {
+  const attempts = new Map();
+
+  function prune(now) {
+    if (attempts.size <= 200) return;
+    for (const [key, entry] of attempts.entries()) {
+      if (entry.resetAt <= now) {
+        attempts.delete(key);
+      }
+    }
+  }
+
+  return {
+    getClientIp(req) {
+      const fwd = req.headers['x-forwarded-for'];
+      if (typeof fwd === 'string' && fwd.length > 0) {
+        return fwd.split(',')[0].trim();
+      }
+      return req.ip || 'unknown';
+    },
+    isBlocked(ip) {
+      const now = Date.now();
+      prune(now);
+      const record = attempts.get(ip);
+      return Boolean(record && record.resetAt > now && record.count >= maxAttempts);
+    },
+    recordFailure(ip) {
+      const now = Date.now();
+      prune(now);
+      const record = attempts.get(ip);
+      if (!record || record.resetAt <= now) {
+        attempts.set(ip, { count: 1, resetAt: now + windowMs });
+      } else {
+        record.count += 1;
+      }
+    },
+    clear(ip) {
+      attempts.delete(ip);
+    }
+  };
+}
+=======
+>>>>>>> e0aeadf59795789209355382c11d712530b6104f

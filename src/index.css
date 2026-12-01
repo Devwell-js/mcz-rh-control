@@ -1,0 +1,297 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --brand-navy: #0b3b6e;
+  --brand-navy-deep: #071b36;
+  --brand-navy-hover: #082e57;
+  --brand-gold: #c49a3d;
+  --brand-gold-soft: #fef9ec;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 10px 25px -5px rgba(7, 27, 54, 0.1), 0 4px 10px -4px rgba(7, 27, 54, 0.05);
+}
+
+:root[data-theme="dark"] {
+  --bg-app: #090e17;
+  --bg-surface: #111827;
+  --bg-subtle: #1a2436;
+  --bg-elevated: #162032;
+  --border-subtle: #1e293b;
+  --border-strong: #334155;
+  --brand-navy: #3b82f6;
+  --brand-navy-deep: #050b16;
+  --brand-navy-hover: #60a5fa;
+  --brand-gold: #e0b85a;
+  --brand-gold-soft: rgba(224, 184, 90, 0.12);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Scrollbar refinements */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+
+/* Schedule Grid Status Palettes */
+.cell-normal {
+  background-color: var(--bg-surface);
+}
+.cell-folga {
+  background-color: #e2e8f0;
+  color: #1e293b;
+}
+.cell-compensacao {
+  background-color: #dbeafe;
+  color: #1e3a8a;
+}
+.cell-ferias {
+  background-color: #fef3c7;
+  color: #78350f;
+}
+.cell-atestado {
+  background-color: #fee2e2;
+  color: #7f1d1d;
+}
+.cell-dispensa {
+  background-color: #f3e8ff;
+  color: #581c87;
+}
+.cell-feriado {
+  background-color: #fef9c3;
+  color: #713f12;
+}
+.cell-falta {
+  background-color: #fecaca;
+  color: #7f1d1d;
+}
+
+:root[data-theme="dark"] .cell-folga {
+  background-color: #334155;
+  color: #f8fafc;
+}
+:root[data-theme="dark"] .cell-compensacao {
+  background-color: #1e3a8a;
+  color: #eff6ff;
+}
+:root[data-theme="dark"] .cell-ferias {
+  background-color: #78350f;
+  color: #fef3c7;
+}
+:root[data-theme="dark"] .cell-atestado {
+  background-color: #7f1d1d;
+  color: #fee2e2;
+}
+:root[data-theme="dark"] .cell-dispensa {
+  background-color: #581c87;
+  color: #f3e8ff;
+}
+:root[data-theme="dark"] .cell-feriado {
+  background-color: #713f12;
+  color: #fef9c3;
+}
+:root[data-theme="dark"] .cell-falta {
+  background-color: #991b1b;
+  color: #fee2e2;
+}
+
+.scale-range-selected {
+  box-shadow: inset 0 0 0 2px #0b4fa3 !important;
+}
+.scale-fill-target {
+  outline: 2px solid #0b4fa3;
+  outline-offset: -2px;
+}
+
+/* Print Styles */
+.print-only-scale {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 5mm;
+  }
+
+  body.employee-record-mode {
+    page: employee-record-page;
+  }
+
+  @page employee-record-page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body.employee-record-mode .app-shell-root {
+    display: none !important;
+  }
+
+  body.employee-record-mode .employee-record-modal-backdrop {
+    position: static !important;
+    background: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  body.employee-record-mode .employee-record-modal-card {
+    box-shadow: none !important;
+    border: 0 !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    width: 100% !important;
+  }
+
+  body.employee-record-mode .employee-record-modal-chrome {
+    display: none !important;
+  }
+
+  body.employee-record-mode .employee-record-modal-body {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .print-only-scale {
+    display: grid !important;
+    grid-template-columns: 11mm 1fr auto;
+    align-items: center;
+    column-gap: 3mm;
+    border-bottom: 1.5px solid #0b3b6e;
+    margin-bottom: 1.5mm;
+    padding-bottom: 1mm;
+  }
+
+  .print-only-scale img {
+    width: 10mm;
+    height: 10mm;
+    object-fit: contain;
+  }
+
+  .scale-print-container {
+    width: 100%;
+    zoom: 0.88;
+  }
+
+  .scale-print-wrap {
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .scale-print-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+
+  .scale-print-table th,
+  .scale-print-table td {
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0.35mm 0.4mm !important;
+    font-size: 8.5pt !important;
+    line-height: 1 !important;
+    position: static !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  .scale-print-table td.cell-folga { background-color: #e2e8f0 !important; }
+  .scale-print-table td.cell-compensacao { background-color: #dbeafe !important; }
+  .scale-print-table td.cell-ferias { background-color: #fef3c7 !important; }
+  .scale-print-table td.cell-atestado { background-color: #fee2e2 !important; }
+  .scale-print-table td.cell-dispensa { background-color: #f3e8ff !important; }
+  .scale-print-table td.cell-feriado { background-color: #fef9c3 !important; }
+  .scale-print-table td.cell-falta { background-color: #fecaca !important; }
+
+  .scale-print-table input {
+    border: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    font-size: 8pt !important;
+    height: 4.2mm !important;
+    color: #0f172a !important;
+  }
+
+  .scale-print-table .fill-handle {
+    display: none !important;
+  }
+
+  .scale-print-table thead {
+    display: table-header-group;
+  }
+
+  .scale-print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

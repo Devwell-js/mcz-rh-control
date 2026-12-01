@@ -307,6 +307,24 @@ export async function initDatabase() {
     await execute('ALTER TABLE delays ADD COLUMN night_hours REAL DEFAULT 0;');
   }
 
+<<<<<<< HEAD
+  await client.executeMultiple(`
+    CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+    CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_employees_sector_status ON employees(sector_id, status);
+    CREATE INDEX IF NOT EXISTS idx_schedule_cells_employee ON schedule_cells(employee_id);
+    CREATE INDEX IF NOT EXISTS idx_delays_date ON delays(date);
+    CREATE INDEX IF NOT EXISTS idx_delays_employee ON delays(employee_id);
+    CREATE INDEX IF NOT EXISTS idx_overtime_date ON overtime(date);
+    CREATE INDEX IF NOT EXISTS idx_overtime_source_delay ON overtime(source_delay_id);
+    CREATE INDEX IF NOT EXISTS idx_leaves_employee_dates ON leaves(employee_id, start_date, end_date);
+    CREATE INDEX IF NOT EXISTS idx_courses_employee ON courses(employee_id);
+    CREATE INDEX IF NOT EXISTS idx_credentials_employee ON credentials(employee_id);
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
+  `);
+
+=======
+>>>>>>> e0aeadf59795789209355382c11d712530b6104f
   const sectorCountRow = await queryGet('SELECT COUNT(*) AS count FROM sectors');
   if (Number(sectorCountRow?.count || 0) === 0) {
     const defaults = [

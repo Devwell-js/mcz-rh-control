@@ -1,5 +1,30 @@
 <!doctype html>
 <html lang="pt-BR">
+<<<<<<< HEAD
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MCZ RH Control — Catering MCZ</title>
+    <link rel="icon" type="image/png" href="/assets/logo-round.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      try {
+        if (localStorage.getItem('mcz-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+=======
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1082,4 +1107,5 @@
   function importBackup(file){if(!file)return;const reader=new FileReader();reader.onload=async()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.sectors))throw new Error('Formato inválido');if(!confirm('Importar este backup substituirá todos os dados atuais no servidor. Deseja continuar?'))return;setSaveStatus('Salvando...');await api('/api/backup/import',{method:'POST',body:JSON.stringify(data)});await refreshState();setSaveStatus('Todas as alterações salvas');render();alert('Backup restaurado com sucesso.')}catch(e){setSaveStatus('Erro ao salvar');alert(e.message||'Arquivo de backup inválido.')}};reader.readAsText(file)}
   </script>
 </body>
+>>>>>>> e0aeadf59795789209355382c11d712530b6104f
 </html>

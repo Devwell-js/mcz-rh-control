@@ -1,6 +1,14 @@
 node_modules/
+<<<<<<< HEAD
+dist/
+=======
+>>>>>>> e0aeadf59795789209355382c11d712530b6104f
 .env
 data/*.db
 data/*.db-wal
 data/*.db-shm
 data/backups/
+<<<<<<< HEAD
+*.tmp
+=======
+>>>>>>> e0aeadf59795789209355382c11d712530b6104f
